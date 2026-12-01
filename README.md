@@ -2,9 +2,10 @@
 
 **Authors:** Hiroaki Honda (corresponding author; Independent Researcher, Kashiwa, Chiba, Japan;
 ORCID [0009-0004-7674-5540](https://orcid.org/0009-0004-7674-5540)) and
-Takeshi Noro (Independent Researcher, Sapporo, Hokkaido, Japan).
+Takeshi Noro (Independent Researcher, Sapporo, Hokkaido, Japan;
+ORCID [0009-0005-5486-0350](https://orcid.org/0009-0005-5486-0350)).
 
-**Status: pre-release** (the version number is fixed at the first release). Lean 4 with Mathlib
+**Version 1.0.1** (2026-12-01). Lean 4 with Mathlib
 (`lean-toolchain`, `lakefile.toml`). License: Apache-2.0 (`LICENSE`).
 About 33,500 lines in 148 files (147 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`), see `checks/Axioms.lean`.
@@ -139,3 +140,10 @@ docstrings claim.
 
 Apache License 2.0, see `LICENSE` (the same license as Mathlib), for the Lean files, the scripts and the table.
 To cite this library, see `CITATION.cff`. Repository: https://github.com/emol-project/leanfs.
+
+> H. Honda and T. Noro, LeanFS: convention-independent Racah–Wigner algebra with time reversal for atomic and
+> molecular CSFs, in Lean 4, software, Zenodo.
+> doi:[10.5281/zenodo.24706827](https://doi.org/10.5281/zenodo.24706827)
+
+This DOI covers all releases and resolves to the latest. To cite the exact release you used, take its version DOI
+from the Zenodo record; v1.0.0 is [10.5281/zenodo.24706828](https://doi.org/10.5281/zenodo.24706828).

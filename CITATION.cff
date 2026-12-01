@@ -10,9 +10,18 @@ authors:
   - family-names: "Noro"
     given-names: "Takeshi"
     affiliation: "Independent Researcher, Sapporo, Hokkaido, Japan"
+    orcid: "https://orcid.org/0009-0005-5486-0350"
 license: Apache-2.0
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-01"
+doi: "10.5281/zenodo.24706827"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24706827"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.24706828"
+    description: "Version 1.0.0"
 repository-code: "https://github.com/emol-project/leanfs"
 keywords:
   - Lean 4
