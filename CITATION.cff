@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this library, please cite it as below."
+type: software
+title: "LeanFS: convention-independent Racah–Wigner algebra with time reversal for atomic and molecular CSFs, in Lean 4"
+authors:
+  - family-names: "Honda"
+    given-names: "Hiroaki"
+    affiliation: "Independent Researcher, Kashiwa, Chiba, Japan"
+    orcid: "https://orcid.org/0009-0004-7674-5540"
+  - family-names: "Noro"
+    given-names: "Takeshi"
+    affiliation: "Independent Researcher, Sapporo, Hokkaido, Japan"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-01"
+repository-code: "https://github.com/emol-project/leanfs"
+keywords:
+  - Lean 4
+  - Mathlib
+  - Racah algebra
+  - fractional parentage
+  - double groups
+  - time reversal

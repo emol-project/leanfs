@@ -1,0 +1,18 @@
+#!/bin/sh
+# Build the library, print the axioms of the main theorems, and run the numerical checks.
+# Usage: sh checks/run_all.sh [--no-build]   (with --no-build only the Python checks run)
+set -e
+cd "$(dirname "$0")/.."
+if [ "$1" != "--no-build" ]; then
+  lake build
+  lake env lean checks/Axioms.lean
+fi
+for s in hop pair twobody three 6j general j2_coulomb j2b_route; do
+  echo "== checks/check_$s.py"; python3 "checks/check_$s.py"
+done
+echo "== checks/check_cfp_d.py"; python3 checks/check_cfp_d.py
+# optional: the ATOMCI2 table (not distributed), if ATOMCI2_CFP gives its path
+if [ -n "$ATOMCI2_CFP" ]; then echo "== checks/check_atomci_cfp.py"; python3 checks/check_atomci_cfp.py; fi
+for s in two_shell_coulomb edmonds explicit spin_orbit linear multiplicity ostar ostar_cfp ostar_sixg istar pentagon_grey hexpr_csf ninej tensor_op hexpr_lj brooks14; do
+  echo "== checks/check_$s.py"; python3 "checks/check_$s.py"
+done

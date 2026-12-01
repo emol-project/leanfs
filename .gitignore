@@ -1,0 +1,4 @@
+/.lake/
+__pycache__/
+i3_out.txt
+*.log
