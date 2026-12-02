@@ -1,6 +1,6 @@
 # Tools
 
-Python scripts (standard library only) used to write parts of the Lean library and the table in `tables/`.
+Python scripts (standard library only) used to write parts of the Lean library and the tables in `tables/`.
 They are not needed to build the library or to run the checks in `checks/`; they document how the generated
 files were made and let them be regenerated. Run them from the repository root with Python 3.
 
@@ -46,6 +46,7 @@ suggestions.
 | `i3_gen.py`, `i3_build.py`, `i3_tmpl.lean` | the invariance of Klein's `f12` under `T` (the `ab12_j` lemmas and the certificate) and `IStarBranch.lean` |
 | `i4b_gen.py`, `i4b_tmpl.lean` | the maps, values and functionals of the six couplings with multiplicity in `IStarMult.lean` |
 | `gen_cfp_d.py` | the table `tables/cfp_d.json`: reduced elements `⟨dⁿ v S L‖a⁺‖dⁿ⁻¹ v₀ S₀ L₀⟩`, `n ≤ 7`, from Slater determinants and seniority states (convention in its docstring); checked by `checks/check_cfp_d.py`. `python tools/gen_cfp_d.py` |
+| `gen_mult_cg.py` | the tables `tables/ostar_mult.json`, `tables/istar_mult.json`: couplings with multiplicity of `O*`, `I*` (real orthonormal, commuting with time reversal, in unitary bases of the Lean channels) and their 6-Γ; checked by `checks/check_nine_mult.py`. `python tools/gen_mult_cg.py` |
 | `ostar_probe.py` | the binary octahedral group `O*` in SU(2): order, classes, characters, branching of spins, Frobenius–Schur indicators, the shell `⋀ᵏ Γ₈` |
 | `istar_probe.py` | the same for the binary icosahedral group `I*` (written before the `IStar*` files, to plan them) |
 | `i4_probe.py` | the products `G′ ⊗ x`, `I′ ⊗ x` of `I*` from the characters (multiplicities) |

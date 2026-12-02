@@ -90,15 +90,15 @@ lemma vec_eq (w : Fin 2 → ℂ) : w = w 0 • ![(1 : ℂ), 0] + w 1 • ![(0 : 
   funext i
   fin_cases i <;> simp
 
-/-- **`E_m` is irreducible.** -/
-theorem irr_e (k : ℕ) : Irreducible (τ (.e k)) := by
-  refine ⟨inferInstanceAs (Nontrivial (Fin 2 → ℂ)), fun p hp => ?_⟩
+/-- **`E_m` is irreducible already on the linear elements.** -/
+theorem irr_e_lin (k : ℕ) (p : Submodule ℂ (Fin 2 → ℂ))
+    (hp : ∀ g : axial, ∀ v ∈ p, (τ (.e k)).op (g, 1) v ∈ p) : p = ⊥ ∨ p = ⊤ := by
   have hab := zz_ne k
   have hrot : ∀ v ∈ p, ![zz (k + 1) ^ (k + 1) * v 0, conj (zz (k + 1)) ^ (k + 1) * v 1] ∈ p := fun v hv => by
-    have h := hp (rotZ (zz (k + 1)) (zz_conj (k + 1)), 1) v hv
+    have h := hp (rotZ (zz (k + 1)) (zz_conj (k + 1))) v hv
     rwa [op_rotZ] at h
   have hflip : ∀ v ∈ p, ![(-1) ^ (k + 1) * v 1, v 0] ∈ p := fun v hv => by
-    have h := hp (flip, 1) v hv
+    have h := hp flip v hv
     rwa [op_flip] at h
   generalize zz (k + 1) ^ (k + 1) = a at hab hrot
   generalize conj (zz (k + 1)) ^ (k + 1) = b at hab hrot
@@ -142,6 +142,10 @@ theorem irr_e (k : ℕ) : Irreducible (τ (.e k)) := by
   refine eq_top_iff.mpr fun w _ => ?_
   rw [vec_eq w]
   exact p.add_mem (p.smul_mem _ he.1) (p.smul_mem _ he.2)
+
+/-- **`E_m` is irreducible.** -/
+theorem irr_e (k : ℕ) : Irreducible (τ (.e k)) :=
+  ⟨inferInstanceAs (Nontrivial (Fin 2 → ℂ)), fun p hp => irr_e_lin k p fun g => hp (g, 1)⟩
 
 /-- **`D = ℝ` for `E_m`.** -/
 theorem endo_e (k : ℕ) {f : (Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ)} (hf : Comm (τ (.e k)) (τ (.e k)) f) :
