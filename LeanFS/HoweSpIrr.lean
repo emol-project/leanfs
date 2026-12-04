@@ -22,7 +22,8 @@ and different `m` give non-isomorphic ones.
   (`DpInv`) and under maps permuting the `eᵢ` and one `eᵢ ↦ fᵢ`: **`irr_primS_of`** states it for any subgroup `H`
   of `SpG β` with these properties (stage 211a; used for the compact form in `HoweUSp`).
 * **`hom_primS_eq_zero`** : **for `m ≠ m'` every `SpG β`-intertwiner `P_m → P_m'` is zero**: the image `y` of
-  `e_[m]` is killed by the `X_ij`, so has no `f`, and `∑ᵢ D_{eᵢ,fᵢ}` is `-m` on `e_[m]` and `-m'` on `y`.
+  `e_[m]` is killed by the `X_ij`, so has no `f`, and `∑ᵢ D_{eᵢ,fᵢ}` is `-m` on `e_[m]` and `-m'` on `y`. The proof
+  uses only that the map commutes with `H` and with the `D_{u,w}`: **`hom_primS_eq_zero_of`** (stage 212).
 -/
 
 namespace Corep
@@ -412,30 +413,22 @@ theorem irr_primS {m : ℕ} (hm : m ≤ Ω) {U : Submodule ℂ (ExteriorAlgebra 
     (fun _ hV => dpInv_of_sp hβ hV) hm hUP hU
 
 include hβ hn hN hd in
-/-- **`P_m` and `P_m'` are not isomorphic for `m ≠ m'`**: every `SpG β`-intertwiner `P_m → P_m'` is zero. -/
-theorem hom_primS_eq_zero {m m' : ℕ} (hm : m ≤ Ω) (hm' : m' ≤ Ω) (hmm : m ≠ m')
-    (φ : primS eb bs β m →ₗ[ℂ] primS eb bs β m')
-    (hφ : ∀ g : SpG β, φ ∘ₗ mapPHom eb bs hβ hd m g = mapPHom eb bs hβ hd m' g ∘ₗ φ) : φ = 0 := by
-  obtain ⟨D⟩ := exists_darboux_of eb hβ hn hN
+/-- **`P_m` and `P_m'` are not isomorphic under `H`** for `m ≠ m'`, `H` as in `irr_primS_of`: a linear map
+`φ : P_m → P_m'` that commutes with `H` and with every `D_{u,w}` is zero. -/
+theorem hom_primS_eq_zero_of (D : Darboux β Ω) {H : Set (E ≃ₗ[ℂ] E)} (hH : ∀ g ∈ H, g ∈ SpG β)
+    (hHs : ∀ g ∈ H, g.symm ∈ H) (hperm : ∀ σ : Equiv.Perm (Fin Ω), ∃ g ∈ H, ∀ i, g (D.e i) = D.e (σ i))
+    (hflip : ∃ g ∈ H, ∀ i, g (D.e i) = D.f i)
+    (hLie : ∀ U : Submodule ℂ (ExteriorAlgebra ℂ E),
+      (∀ g ∈ H, ∀ x ∈ U, ExteriorAlgebra.map (g : E →ₗ[ℂ] E) x ∈ U) → DpInv β U)
+    {m m' : ℕ} (hm : m ≤ Ω) (hm' : m' ≤ Ω) (hmm : m ≠ m') (φ : primS eb bs β m →ₗ[ℂ] primS eb bs β m')
+    (hφ : ∀ g ∈ H, ∀ x y : primS eb bs β m, (y : ExteriorAlgebra ℂ E) = ExteriorAlgebra.map (g : E →ₗ[ℂ] E) x →
+      (φ y : ExteriorAlgebra ℂ E) = ExteriorAlgebra.map (g : E →ₗ[ℂ] E) (φ x))
+    (hcomm : ∀ (u w : E) (x y : primS eb bs β m), (y : ExteriorAlgebra ℂ E) = dpair β u w x →
+      (φ y : ExteriorAlgebra ℂ E) = dpair β u w (φ x)) : φ = 0 := by
   have hP : ∀ k, SpInv β (primS eb bs β k) := fun k g hg x hx => (mapP eb bs hβ hd g hg k ⟨x, hx⟩).2
-  have hcomm : ∀ (v : E) (x : primS eb bs β m) (hx : dv β v x ∈ primS eb bs β m),
-      (φ ⟨dv β v x, hx⟩ : ExteriorAlgebra ℂ E) = dv β v (φ x) := fun v x hx => by
-    set G : SpG β := ⟨transv hβ v, transv_mem hβ v⟩
-    have h := congrArg Subtype.val (LinearMap.congr_fun (hφ G) x)
-    have e : (⟨dv β v x, hx⟩ : primS eb bs β m) = mapPHom eb bs hβ hd m G x - x :=
-      Subtype.ext (by change dv β v (x : ExteriorAlgebra ℂ E) = _; rw [Submodule.coe_sub, dv_eq hβ]; rfl)
-    rw [e, map_sub, Submodule.coe_sub]
-    simp only [LinearMap.comp_apply] at h
-    rw [h, dv_eq hβ]
-    rfl
   have hcommP : ∀ (u w : E) (x : primS eb bs β m),
-      (φ ⟨dpair β u w x, dpair_mem hβ (hP m) u w x.2⟩ : ExteriorAlgebra ℂ E) = dpair β u w (φ x) := by
-    intro u w x
-    have e : (⟨dpair β u w x, dpair_mem hβ (hP m) u w x.2⟩ : primS eb bs β m) =
-        ⟨dv β (u + w) x, dv_mem hβ (hP m) _ x.2⟩ - ⟨dv β u x, dv_mem hβ (hP m) _ x.2⟩ -
-          ⟨dv β w x, dv_mem hβ (hP m) _ x.2⟩ := Subtype.ext (by simp [dpair])
-    rw [e, map_sub, map_sub, Submodule.coe_sub, Submodule.coe_sub, hcomm, hcomm, hcomm]
-    simp [dpair]
+      (φ ⟨dpair β u w x, dpair_mem hβ (hP m) u w x.2⟩ : ExteriorAlgebra ℂ E) = dpair β u w (φ x) :=
+    fun u w x => hcomm u w x _ rfl
   set e0 : primS eb bs β m := ⟨D.emon hm, D.emon_primS hβ eb hN bs hd hm⟩
   have hX : ∀ i j, dpair β (D.e i) (D.e j) (φ e0) = 0 := fun i j => by
     have e : (⟨dpair β (D.e i) (D.e j) e0, dpair_mem hβ (hP m) _ _ e0.2⟩ : primS eb bs β m) = 0 :=
@@ -455,14 +448,15 @@ theorem hom_primS_eq_zero {m m' : ℕ} (hm : m ≤ Ω) (hm' : m' ≤ Ω) (hmm : 
   rw [D.sum_dpair hβ eb hN hym hyf, neg_inj, ← sub_eq_zero, ← sub_smul] at key
   have hy0 : φ e0 = 0 := Subtype.ext ((smul_eq_zero.mp key).resolve_left
     (sub_ne_zero.mpr (by exact_mod_cast hmm)))
-  have hK : SpInv β ((LinearMap.ker φ).map (primS eb bs β m).subtype) := by
+  have hK : ∀ g ∈ H, ∀ x ∈ (LinearMap.ker φ).map (primS eb bs β m).subtype,
+      ExteriorAlgebra.map (g : E →ₗ[ℂ] E) x ∈ (LinearMap.ker φ).map (primS eb bs β m).subtype := by
     rintro g hg _ ⟨x, hx, rfl⟩
-    refine ⟨mapPHom eb bs hβ hd m ⟨g, hg⟩ x, ?_, rfl⟩
+    refine ⟨⟨_, hP m g (hH g hg) x x.2⟩, ?_, rfl⟩
     simp only [SetLike.mem_coe, LinearMap.mem_ker] at hx ⊢
-    have := LinearMap.congr_fun (hφ ⟨g, hg⟩) x
-    simp only [LinearMap.comp_apply] at this
-    rw [this, hx, map_zero]
-  rcases irr_primS hβ eb hN bs hd hn hm (Submodule.map_subtype_le _ _) hK with h | h
+    refine Subtype.ext ?_
+    rw [hφ g hg x _ rfl, hx]
+    simp
+  rcases irr_primS_of hβ eb hN bs hd hn D hH hHs hperm hflip hLie hm (Submodule.map_subtype_le _ _) hK with h | h
   · have he : (e0 : ExteriorAlgebra ℂ E) ∈ (LinearMap.ker φ).map (primS eb bs β m).subtype := ⟨e0, hy0, rfl⟩
     rw [h] at he
     exact absurd ((Submodule.mem_bot ℂ).mp he) (D.emon_ne_zero hm)
@@ -471,6 +465,43 @@ theorem hom_primS_eq_zero {m m' : ℕ} (hm : m ≤ Ω) (hm' : m' ≤ Ω) (hmm : 
     obtain ⟨x', hx', hxx⟩ := hx
     rw [← Subtype.ext hxx]
     exact hx'
+
+include hβ hn hN hd in
+/-- **`P_m` and `P_m'` are not isomorphic for `m ≠ m'`**: every `SpG β`-intertwiner `P_m → P_m'` is zero. -/
+theorem hom_primS_eq_zero {m m' : ℕ} (hm : m ≤ Ω) (hm' : m' ≤ Ω) (hmm : m ≠ m')
+    (φ : primS eb bs β m →ₗ[ℂ] primS eb bs β m')
+    (hφ : ∀ g : SpG β, φ ∘ₗ mapPHom eb bs hβ hd m g = mapPHom eb bs hβ hd m' g ∘ₗ φ) : φ = 0 := by
+  obtain ⟨D⟩ := exists_darboux_of eb hβ hn hN
+  have : FiniteDimensional ℂ E := Module.Finite.of_basis eb
+  have hdim : Module.finrank ℂ E = 2 * Ω := by rw [Module.finrank_eq_card_basis eb, Fintype.card_fin, hN]
+  have hP : ∀ k, SpInv β (primS eb bs β k) := fun k g hg x hx => (mapP eb bs hβ hd g hg k ⟨x, hx⟩).2
+  have hG : ∀ (g : SpG β) (x y : primS eb bs β m), (y : ExteriorAlgebra ℂ E) =
+      ExteriorAlgebra.map ((g : E ≃ₗ[ℂ] E) : E →ₗ[ℂ] E) x →
+      (φ y : ExteriorAlgebra ℂ E) = ExteriorAlgebra.map ((g : E ≃ₗ[ℂ] E) : E →ₗ[ℂ] E) (φ x) := fun g x y hy => by
+    have e : y = mapPHom eb bs hβ hd m g x := Subtype.ext hy
+    have h := congrArg Subtype.val (LinearMap.congr_fun (hφ g) x)
+    simp only [LinearMap.comp_apply] at h
+    rw [e, h]
+    rfl
+  have hcomm : ∀ (v : E) (x : primS eb bs β m) (hx : dv β v x ∈ primS eb bs β m),
+      (φ ⟨dv β v x, hx⟩ : ExteriorAlgebra ℂ E) = dv β v (φ x) := fun v x hx => by
+    set G : SpG β := ⟨transv hβ v, transv_mem hβ v⟩
+    have h := congrArg Subtype.val (LinearMap.congr_fun (hφ G) x)
+    have e : (⟨dv β v x, hx⟩ : primS eb bs β m) = mapPHom eb bs hβ hd m G x - x :=
+      Subtype.ext (by change dv β v (x : ExteriorAlgebra ℂ E) = _; rw [Submodule.coe_sub, dv_eq hβ]; rfl)
+    rw [e, map_sub, Submodule.coe_sub]
+    simp only [LinearMap.comp_apply] at h
+    rw [h, dv_eq hβ]
+    rfl
+  refine hom_primS_eq_zero_of hβ eb hN bs hd hn D (H := (SpG β : Set (E ≃ₗ[ℂ] E))) (fun _ h => h)
+    (fun g hg => ((⟨g, hg⟩ : SpG β)⁻¹).2)
+    (fun σ => ⟨_, D.equivTo_mem hβ hdim (D.perm σ), D.equivTo_e hβ hdim (D.perm σ)⟩)
+    ⟨_, D.equivTo_mem hβ hdim (D.flip hβ), D.equivTo_e hβ hdim (D.flip hβ)⟩
+    (fun _ hV => dpInv_of_sp hβ hV) hm hm' hmm φ (fun g hg x y hy => hG ⟨g, hg⟩ x y hy) (fun u w x y hy => ?_)
+  have e : y = ⟨dv β (u + w) x, dv_mem hβ (hP m) _ x.2⟩ - ⟨dv β u x, dv_mem hβ (hP m) _ x.2⟩ -
+      ⟨dv β w x, dv_mem hβ (hP m) _ x.2⟩ := Subtype.ext (by rw [hy]; simp [dpair])
+  rw [e, map_sub, map_sub, Submodule.coe_sub, Submodule.coe_sub, hcomm, hcomm, hcomm]
+  simp [dpair]
 
 end SpIrr
 

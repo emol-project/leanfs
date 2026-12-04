@@ -12,8 +12,8 @@ authors:
     affiliation: "Independent Researcher, Sapporo, Hokkaido, Japan"
     orcid: "https://orcid.org/0009-0005-5486-0350"
 license: Apache-2.0
-version: "1.2.0"
-date-released: "2026-12-03"
+version: "1.3.0"
+date-released: "2026-12-04"
 doi: "10.5281/zenodo.24706827"
 identifiers:
   - type: doi
@@ -28,6 +28,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24751479"
     description: "Version 1.1.0"
+  - type: doi
+    value: "10.5281/zenodo.24771230"
+    description: "Version 1.2.0"
 repository-code: "https://github.com/emol-project/leanfs"
 keywords:
   - Lean 4
@@ -38,3 +41,5 @@ keywords:
   - time reversal
   - point groups
   - Howe duality
+  - G2
+  - Racah's SO(7) ⊃ G2 chain

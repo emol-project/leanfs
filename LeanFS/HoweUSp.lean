@@ -1,7 +1,7 @@
 import LeanFS.HoweSpIrr
 
 /-!
-# Howe duality, the symplectic side: `P_m` is irreducible under the compact form `USp` (stage 211b)
+# Howe duality, the symplectic side: `P_m` is irreducible under the compact form `USp` (stages 211b, 212)
 
 `HoweSpIrr` proves that `P_m` is irreducible under the complex group `SpG β`. Physical time reversal `t` (antilinear,
 `t² = -1`, `β(t u, t w) = conj β(u, w)`) picks the compact form `USp = {g ∈ SpG β | g t = t g}`. Its elements are
@@ -11,13 +11,15 @@ not unipotent, so the transvections of `HoweSpIrr` are not available; instead:
 * `pairL`, `pairG` : for `β(a, b) = 1`, the map that is `λ` on `a` and `λ̄` on `b`,
   `u ↦ u - (λ - 1) β(b, u) a + (λ̄ - 1) β(a, u) b`; it preserves `β` when `λ λ̄ = 1` (`pairL_pres`),
   `pairL μ ∘ pairL λ = pairL (λ μ)` (`pairL_pairL`), and it commutes with `t` when `t a = c b`, `c` real (`pairL_tr`).
-* **`map_pairG_sub`** : **`⋀(g_i) - ⋀(g_{-i}) = -2i D_{a,b}`**, so a `USp`-invariant subspace is invariant under
-  `D_{a, t a}` whenever `β(a, t a) ≠ 0` (`usp_dpair`).
-* `dpairB` : `D_{u,w}` as a bilinear map; **`usp_dpInv`** : for a Darboux basis with `t eᵢ = fᵢ` the `D_{a, t a}` of
-  `a = eᵢ, eᵢ + eⱼ, eᵢ + i eⱼ, eᵢ + fⱼ, eᵢ + i fⱼ` give every `D_{u,w}`: **a `USp`-invariant subspace is invariant under
+* **`map_pairL_sub`** : **`⋀(g_i) - ⋀(g_{-i}) = -2i D_{a,b}`** (`usp_pair_sub` for `b = t a / β(a, t a)`), so a
+  `USp`-invariant subspace is invariant under `D_{a, t a}` whenever `β(a, t a) ≠ 0` (`usp_dpair`).
+* `dpairB` : `D_{u,w}` as a bilinear map; **`usp_span`** : for a Darboux basis with `t eᵢ = fᵢ` the `D_{a, t a}` of
+  `a = eᵢ, eᵢ + eⱼ, eᵢ + i eⱼ, eᵢ + fⱼ, eᵢ + i fⱼ` span every `D_{u,w}`; **`usp_dpInv`** : **a `USp`-invariant subspace is invariant under
   all of `sp`**.
 * **`irr_primS_usp`** : **`P_m` is irreducible under `USp`** (`irr_primS_of`; the permutations and `eᵢ ↦ fᵢ` of the
-  Darboux basis commute with `t`).
+  Darboux basis commute with `t`, `usp_perm`, `usp_flip`).
+* **`hom_primS_eq_zero_usp`** : **the `P_m` are pairwise non-isomorphic under `USp`**: a map that commutes with
+  `USp` commutes with every `D_{u,w}` (`homStab`, `usp_span`), and `hom_primS_eq_zero_of` applies.
 
 Numbers: `checks/check_howe_usp.py`.
 -/
@@ -181,26 +183,32 @@ lemma dpair_comm (u w : E) : dpair β u w = dpair β w u :=
   LinearMap.ext fun x => by rw [dpair_apply, dpair_apply, add_comm]
 
 include hβ htt htβ in
+/-- **Two elements of `USp` whose difference on `⋀E` is a multiple of `D_{a, t a}`**, when `β(a, t a) ≠ 0`: the pair
+elements with `λ = ±i`, `⋀(g₁) - ⋀(g₂) = -2i β(a, t a)⁻¹ D_{a, t a}`. -/
+theorem usp_pair_sub (a : E) (hc0 : β a (t a) ≠ 0) : ∃ g₁ ∈ USp β t, ∃ g₂ ∈ USp β t, ∀ x : ExteriorAlgebra ℂ E,
+    ExteriorAlgebra.map (g₁ : E →ₗ[ℂ] E) x - ExteriorAlgebra.map (g₂ : E →ₗ[ℂ] E) x =
+      (-(2 * Complex.I) * (β a (t a))⁻¹) • dpair β a (t a) x := by
+  set c := β a (t a) with hcdef
+  have hc : conj c = c := by
+    rw [hcdef, ← htβ, htt, map_neg, hβ a (t a), neg_neg]
+  obtain ⟨b, hbdef⟩ : ∃ b, b = c⁻¹ • t a := ⟨_, rfl⟩
+  have hab : β a b = 1 := by rw [hbdef, map_smul, smul_eq_mul, ← hcdef, inv_mul_cancel₀ hc0]
+  have hb : t a = c • b := by rw [hbdef, smul_smul, mul_inv_cancel₀ hc0, one_smul]
+  have hmem : ∀ (lam : ℂ) (hl : lam * conj lam = 1), pairG hβ hab lam hl ∈ USp β t := fun lam hl =>
+    ⟨pairG_mem hβ hab lam hl, fun u => pairL_tr htt htβ hc hc0 hb lam u⟩
+  refine ⟨_, hmem _ I_conj, _, hmem _ negI_conj, fun x => ?_⟩
+  change ExteriorAlgebra.map (pairL β a b Complex.I) x - ExteriorAlgebra.map (pairL β a b (-Complex.I)) x = _
+  rw [map_pairL_sub hβ, hbdef, dpair_comm, dpair_smul_left, LinearMap.smul_apply, dpair_comm, smul_smul]
+
+include hβ htt htβ in
 /-- **A `USp`-invariant subspace is invariant under `D_{a, t a}`** when `β(a, t a) ≠ 0`. -/
 theorem usp_dpair {U : Submodule ℂ (ExteriorAlgebra ℂ E)}
     (hU : ∀ g ∈ USp β t, ∀ x ∈ U, ExteriorAlgebra.map (g : E →ₗ[ℂ] E) x ∈ U) (a : E) (hc0 : β a (t a) ≠ 0)
     {x : ExteriorAlgebra ℂ E} (hx : x ∈ U) : dpair β a (t a) x ∈ U := by
-  set c := β a (t a) with hcdef
-  have hc : conj c = c := by
-    rw [hcdef, ← htβ, htt, map_neg, hβ a (t a), neg_neg]
-  set b := c⁻¹ • t a
-  have hab : β a b = 1 := by rw [map_smul, smul_eq_mul, ← hcdef, inv_mul_cancel₀ hc0]
-  have hb : t a = c • b := by rw [smul_smul, mul_inv_cancel₀ hc0, one_smul]
-  have hmem : ∀ (lam : ℂ) (hl : lam * conj lam = 1), pairG hβ hab lam hl ∈ USp β t := fun lam hl =>
-    ⟨pairG_mem hβ hab lam hl, fun u => pairL_tr htt htβ hc hc0 hb lam u⟩
-  have hd : -(2 * Complex.I) • dpair β a b x ∈ U := by
-    rw [← map_pairL_sub hβ]
-    exact U.sub_mem (hU _ (hmem _ I_conj) x hx) (hU _ (hmem _ negI_conj) x hx)
-  have h2 : -(2 * Complex.I) ≠ 0 := by simp [Complex.I_ne_zero]
-  have hd' := U.smul_mem (-(2 * Complex.I))⁻¹ hd
-  rw [smul_smul, inv_mul_cancel₀ h2, one_smul] at hd'
-  rw [hb, dpair_comm, dpair_smul_left, LinearMap.smul_apply, dpair_comm]
-  exact U.smul_mem c hd'
+  obtain ⟨g₁, h₁, g₂, h₂, hg⟩ := usp_pair_sub hβ htt htβ a hc0
+  have hk : -(2 * Complex.I) * (β a (t a))⁻¹ ≠ 0 := mul_ne_zero (by simp [Complex.I_ne_zero]) (inv_ne_zero hc0)
+  have h := U.smul_mem (-(2 * Complex.I) * (β a (t a))⁻¹)⁻¹ (U.sub_mem (hU g₁ h₁ x hx) (hU g₂ h₂ x hx))
+  rwa [hg, smul_smul, inv_mul_cancel₀ hk, one_smul] at h
 
 /-! ### All of `sp` -/
 
@@ -239,15 +247,26 @@ lemma mem_of_two_I {M : Type*} [AddCommGroup M] [Module ℂ M] {S : Submodule �
   have := S.smul_mem (2 * Complex.I)⁻¹ h
   rwa [smul_smul, inv_mul_cancel₀ two_I_ne, one_smul] at this
 
-include hβ htt htβ in
-/-- **A `USp`-invariant subspace is invariant under all of `sp`**, for a Darboux basis with `t eᵢ = fᵢ`. -/
-theorem usp_dpInv {Ω : ℕ} [FiniteDimensional ℂ E] (D : Darboux β Ω) (hdim : Module.finrank ℂ E = 2 * Ω)
-    (htD : ∀ i, t (D.e i) = D.f i) {U : Submodule ℂ (ExteriorAlgebra ℂ E)}
-    (hU : ∀ g ∈ USp β t, ∀ x ∈ U, ExteriorAlgebra.map (g : E →ₗ[ℂ] E) x ∈ U) : DpInv β U := by
+/-- The maps `T` of `⋀E` with `T x ∈ P` that commute with `φ : P → P'` on `P`. -/
+def homStab {P P' : Submodule ℂ (ExteriorAlgebra ℂ E)} (φ : P →ₗ[ℂ] P') :
+    Submodule ℂ (Module.End ℂ (ExteriorAlgebra ℂ E)) where
+  carrier := {T | ∀ x : P, ∃ y : P, (y : ExteriorAlgebra ℂ E) = T x ∧ (φ y : ExteriorAlgebra ℂ E) = T (φ x)}
+  add_mem' {A B} hA hB x := by
+    obtain ⟨y, hy, hy'⟩ := hA x
+    obtain ⟨z, hz, hz'⟩ := hB x
+    exact ⟨y + z, by simp [hy, hz], by simp [hy', hz']⟩
+  zero_mem' x := ⟨0, by simp, by simp⟩
+  smul_mem' c A hA x := by
+    obtain ⟨y, hy, hy'⟩ := hA x
+    exact ⟨c • y, by simp [hy], by simp [hy']⟩
+
+include hβ htt in
+/-- **The `D_{a, t a}` with `β(a, t a) ≠ 0` span all of `sp`**, for a Darboux basis with `t eᵢ = fᵢ`: a subspace of
+`End(⋀E)` that contains them contains every `D_{u,w}`. -/
+theorem usp_span {Ω : ℕ} [FiniteDimensional ℂ E] (D : Darboux β Ω) (hdim : Module.finrank ℂ E = 2 * Ω)
+    (htD : ∀ i, t (D.e i) = D.f i) (S : Submodule ℂ (Module.End ℂ (ExteriorAlgebra ℂ E)))
+    (hS : ∀ a : E, β a (t a) ≠ 0 → dpairB β a (t a) ∈ S) (u w : E) : dpairB β u w ∈ S := by
   have htf : ∀ i, t (D.f i) = -D.e i := fun i => by rw [← htD, htt]
-  set S := endStab U
-  have hS : ∀ a : E, β a (t a) ≠ 0 → dpairB β a (t a) ∈ S := fun a hc x hx =>
-    usp_dpair hβ htt htβ hU a hc hx
   have hY : ∀ i, dpairB β (D.e i) (D.f i) ∈ S := fun i => by
     have := hS (D.e i) (by rw [htD, D.ef]; simp)
     rwa [htD] at this
@@ -297,8 +316,7 @@ theorem usp_dpInv {Ω : ℕ} [FiniteDimensional ℂ E] (D : Darboux β Ω) (hdim
       module
     exact ⟨mem_of_two_I (k1 ▸ S.sub_mem hR' (S.smul_mem _ hR)),
       mem_of_two_I (k2 ▸ S.add_mem hR' (S.smul_mem _ hR))⟩
-  intro u w x hx
-  refine bilin_mem_of_basis (D.basis hβ hdim) (dpairB β) S (fun p q => ?_) u w x hx
+  refine bilin_mem_of_basis (D.basis hβ hdim) (dpairB β) S (fun p q => ?_) u w
   rw [D.basis_apply hβ hdim, D.basis_apply hβ hdim]
   rcases p with i | i <;> rcases q with j | j
   · exact (hEE i j).1
@@ -307,6 +325,14 @@ theorem usp_dpInv {Ω : ℕ} [FiniteDimensional ℂ E] (D : Darboux β Ω) (hdim
     rw [dpairB_apply, dpair_comm]; exact hEF j i
   · exact (hEE j i).2
 
+include hβ htt htβ in
+/-- **A `USp`-invariant subspace is invariant under all of `sp`**, for a Darboux basis with `t eᵢ = fᵢ`. -/
+theorem usp_dpInv {Ω : ℕ} [FiniteDimensional ℂ E] (D : Darboux β Ω) (hdim : Module.finrank ℂ E = 2 * Ω)
+    (htD : ∀ i, t (D.e i) = D.f i) {U : Submodule ℂ (ExteriorAlgebra ℂ E)}
+    (hU : ∀ g ∈ USp β t, ∀ x ∈ U, ExteriorAlgebra.map (g : E →ₗ[ℂ] E) x ∈ U) : DpInv β U :=
+  fun u w x hx => usp_span hβ htt D hdim htD (endStab U) (fun a hc _ hy => usp_dpair hβ htt htβ hU a hc hy)
+    u w x hx
+
 include hβ in
 /-- A linear map commutes with `t` if it does on a Darboux basis. -/
 lemma comm_t_of_vec {Ω : ℕ} [FiniteDimensional ℂ E] (D : Darboux β Ω) (hdim : Module.finrank ℂ E = 2 * Ω)
@@ -314,6 +340,30 @@ lemma comm_t_of_vec {Ω : ℕ} [FiniteDimensional ℂ E] (D : Darboux β Ω) (hd
   have := (D.basis hβ hdim).ext (f₁ := (g : E →ₗ[ℂ] E).comp t) (f₂ := t.comp (g : E →ₗ[ℂ] E)) fun p => by
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, D.basis_apply hβ hdim]; exact h p
   exact LinearMap.congr_fun this u
+
+include hβ htt in
+/-- `USp` permutes the `eᵢ` of a Darboux basis with `t eᵢ = fᵢ`. -/
+lemma usp_perm {Ω : ℕ} [FiniteDimensional ℂ E] (D : Darboux β Ω) (hdim : Module.finrank ℂ E = 2 * Ω)
+    (htD : ∀ i, t (D.e i) = D.f i) (σ : Equiv.Perm (Fin Ω)) : ∃ g ∈ USp β t, ∀ i, g (D.e i) = D.e (σ i) := by
+  have htf : ∀ i, t (D.f i) = -D.e i := fun i => by rw [← htD, htt]
+  refine ⟨D.equivTo hβ hdim (D.perm σ), ⟨D.equivTo_mem hβ hdim _, comm_t_of_vec hβ D hdim _ fun p => ?_⟩,
+    D.equivTo_e hβ hdim (D.perm σ)⟩
+  rcases p with i | i <;> simp only [Darboux.vec, Sum.elim_inl, Sum.elim_inr]
+  · rw [htD, D.equivTo_e, D.equivTo_f]; exact (htD _).symm
+  · rw [htf, map_neg, D.equivTo_e, D.equivTo_f]; exact (htf _).symm
+
+include hβ htt in
+/-- `USp` contains a map `eᵢ ↦ fᵢ`, for a Darboux basis with `t eᵢ = fᵢ`. -/
+lemma usp_flip {Ω : ℕ} [FiniteDimensional ℂ E] (D : Darboux β Ω) (hdim : Module.finrank ℂ E = 2 * Ω)
+    (htD : ∀ i, t (D.e i) = D.f i) : ∃ g ∈ USp β t, ∀ i, g (D.e i) = D.f i := by
+  have htf : ∀ i, t (D.f i) = -D.e i := fun i => by rw [← htD, htt]
+  refine ⟨D.equivTo hβ hdim (D.flip hβ), ⟨D.equivTo_mem hβ hdim _, comm_t_of_vec hβ D hdim _ fun p => ?_⟩,
+    D.equivTo_e hβ hdim (D.flip hβ)⟩
+  rcases p with i | i <;> simp only [Darboux.vec, Sum.elim_inl, Sum.elim_inr]
+  · rw [htD, D.equivTo_e, D.equivTo_f]; exact (htf i).symm
+  · rw [htf, map_neg, D.equivTo_e, D.equivTo_f]
+    show -D.f i = t (-D.e i)
+    rw [map_neg, htD]
 
 variable {Ω N : ℕ} (eb : Module.Basis (Fin N) ℂ E) (hN : N = 2 * Ω) (bs : Fin N → E)
   (hd : ∀ i j, β (bs i) (eb j) = if i = j then 1 else 0) (hn : Nondeg β)
@@ -326,21 +376,40 @@ theorem irr_primS_usp (D : Darboux β Ω) (htD : ∀ i, t (D.e i) = D.f i) {m : 
     (hU : ∀ g ∈ USp β t, ∀ x ∈ U, ExteriorAlgebra.map (g : E →ₗ[ℂ] E) x ∈ U) : U = ⊥ ∨ U = primS eb bs β m := by
   have : FiniteDimensional ℂ E := Module.Finite.of_basis eb
   have hdim : Module.finrank ℂ E = 2 * Ω := by rw [Module.finrank_eq_card_basis eb, Fintype.card_fin, hN]
-  have htf : ∀ i, t (D.f i) = -D.e i := fun i => by rw [← htD, htt]
-  refine irr_primS_of hβ eb hN bs hd hn D (H := USp β t) (fun g hg => hg.1) (fun g hg => usp_symm hg)
-    (fun σ => ⟨D.equivTo hβ hdim (D.perm σ), ⟨D.equivTo_mem hβ hdim _, comm_t_of_vec hβ D hdim _ fun p => ?_⟩,
-      D.equivTo_e hβ hdim (D.perm σ)⟩)
-    ⟨D.equivTo hβ hdim (D.flip hβ), ⟨D.equivTo_mem hβ hdim _, comm_t_of_vec hβ D hdim _ fun p => ?_⟩,
-      D.equivTo_e hβ hdim (D.flip hβ)⟩
-    (fun V hV => usp_dpInv hβ htt htβ D hdim htD hV) hm hUP hU
-  · rcases p with i | i <;> simp only [Darboux.vec, Sum.elim_inl, Sum.elim_inr]
-    · rw [htD, D.equivTo_e, D.equivTo_f]; exact (htD _).symm
-    · rw [htf, map_neg, D.equivTo_e, D.equivTo_f]; exact (htf _).symm
-  · rcases p with i | i <;> simp only [Darboux.vec, Sum.elim_inl, Sum.elim_inr]
-    · rw [htD, D.equivTo_e, D.equivTo_f]; exact (htf i).symm
-    · rw [htf, map_neg, D.equivTo_e, D.equivTo_f]
-      show -D.f i = t (-D.e i)
-      rw [map_neg, htD]
+  exact irr_primS_of hβ eb hN bs hd hn D (H := USp β t) (fun g hg => hg.1) (fun g hg => usp_symm hg)
+    (usp_perm hβ htt D hdim htD) (usp_flip hβ htt D hdim htD) (fun V hV => usp_dpInv hβ htt htβ D hdim htD hV)
+    hm hUP hU
+
+include hβ htt htβ hn hN hd in
+/-- **`P_m` and `P_m'` are not isomorphic under the compact form `USp`** for `m ≠ m'` (`m, m' ≤ Ω`), for time
+reversal with a Darboux basis `t eᵢ = fᵢ`: a linear map `P_m → P_m'` that commutes with `USp` is zero. -/
+theorem hom_primS_eq_zero_usp (D : Darboux β Ω) (htD : ∀ i, t (D.e i) = D.f i) {m m' : ℕ} (hm : m ≤ Ω)
+    (hm' : m' ≤ Ω) (hmm : m ≠ m') (φ : primS eb bs β m →ₗ[ℂ] primS eb bs β m')
+    (hφ : ∀ g ∈ USp β t, ∀ x y : primS eb bs β m, (y : ExteriorAlgebra ℂ E) =
+      ExteriorAlgebra.map (g : E →ₗ[ℂ] E) x →
+      (φ y : ExteriorAlgebra ℂ E) = ExteriorAlgebra.map (g : E →ₗ[ℂ] E) (φ x)) : φ = 0 := by
+  have : FiniteDimensional ℂ E := Module.Finite.of_basis eb
+  have hdim : Module.finrank ℂ E = 2 * Ω := by rw [Module.finrank_eq_card_basis eb, Fintype.card_fin, hN]
+  have hP : ∀ g ∈ SpG β, ∀ x ∈ primS eb bs β m, ExteriorAlgebra.map (g : E →ₗ[ℂ] E) x ∈ primS eb bs β m :=
+    fun g hg x hx => (mapP eb bs hβ hd g hg m ⟨x, hx⟩).2
+  have hS : ∀ a : E, β a (t a) ≠ 0 → dpairB β a (t a) ∈ homStab φ := fun a hc0 x => by
+    obtain ⟨g₁, h₁, g₂, h₂, hg⟩ := usp_pair_sub hβ htt htβ a hc0
+    have hk : -(2 * Complex.I) * (β a (t a))⁻¹ ≠ 0 :=
+      mul_ne_zero (by simp [Complex.I_ne_zero]) (inv_ne_zero hc0)
+    set y₁ : primS eb bs β m := ⟨_, hP g₁ h₁.1 x x.2⟩
+    set y₂ : primS eb bs β m := ⟨_, hP g₂ h₂.1 x x.2⟩
+    refine ⟨(-(2 * Complex.I) * (β a (t a))⁻¹)⁻¹ • (y₁ - y₂), ?_, ?_⟩
+    · rw [Submodule.coe_smul, Submodule.coe_sub]
+      change _ • (ExteriorAlgebra.map (g₁ : E →ₗ[ℂ] E) x - ExteriorAlgebra.map (g₂ : E →ₗ[ℂ] E) x) = _
+      rw [hg, smul_smul, inv_mul_cancel₀ hk, one_smul, dpairB_apply]
+    · rw [map_smul, map_sub, Submodule.coe_smul, Submodule.coe_sub, hφ g₁ h₁ x y₁ rfl, hφ g₂ h₂ x y₂ rfl, hg,
+        smul_smul, inv_mul_cancel₀ hk, one_smul, dpairB_apply]
+  refine hom_primS_eq_zero_of hβ eb hN bs hd hn D (H := USp β t) (fun g hg => hg.1) (fun g hg => usp_symm hg)
+    (usp_perm hβ htt D hdim htD) (usp_flip hβ htt D hdim htD) (fun V hV => usp_dpInv hβ htt htβ D hdim htD hV)
+    hm hm' hmm φ hφ (fun u w x y hy => ?_)
+  obtain ⟨z, hz, hz'⟩ := usp_span hβ htt D hdim htD (homStab φ) hS u w x
+  rw [← Subtype.ext (hz.trans hy.symm)]
+  exact hz'
 
 end USp
 
