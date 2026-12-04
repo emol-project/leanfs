@@ -13,6 +13,6 @@ done
 echo "== checks/check_cfp_d.py"; python3 checks/check_cfp_d.py
 # optional: the ATOMCI2 table (not distributed), if ATOMCI2_CFP gives its path
 if [ -n "$ATOMCI2_CFP" ]; then echo "== checks/check_atomci_cfp.py"; python3 checks/check_atomci_cfp.py; fi
-for s in two_shell_coulomb edmonds explicit spin_orbit linear multiplicity ostar ostar_cfp ostar_sixg istar pentagon_grey hexpr_csf ninej tensor_op hexpr_lj brooks14 prod_ostar linear_six nine_mult linear_pi parity_nine dihedral dihedral_odd point_groups abelian_pg coulomb_mult butler_ostar butler_istar butler_dt tetrahedral howe howe_sp howe_usp threej sixj_assoc j92 fshell g2phi g2dec racah_e phi_unique wedge3 irr27 sym2 iso27 sym3 schur casimir socas irr35; do
+for s in two_shell_coulomb edmonds explicit spin_orbit linear multiplicity ostar ostar_cfp ostar_sixg istar pentagon_grey hexpr_csf ninej tensor_op hexpr_lj brooks14 prod_ostar linear_six nine_mult linear_pi parity_nine dihedral dihedral_odd point_groups abelian_pg coulomb_mult butler_ostar butler_istar butler_dt tetrahedral howe howe_sp howe_usp threej sixj_assoc j92 fshell g2phi g2dec racah_e phi_unique wedge3 irr27 sym2 iso27 sym3 schur casimir socas irr35 irr105; do
   echo "== checks/check_$s.py"; python3 "checks/check_$s.py"
 done

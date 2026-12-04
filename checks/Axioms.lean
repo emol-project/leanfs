@@ -850,6 +850,10 @@ import LeanFS
 #print axioms G2Phi.alt3_irr
 #print axioms G2Phi.casT_alt3
 #print axioms G2Phi.so7_casimir_W
+#print axioms G2Phi.hw_irr
+#print axioms G2Phi.W210_irr
+#print axioms G2Phi.casT_W210
+#print axioms G2Phi.so7_W210
 #print axioms Corep.exists_darboux
 #print axioms Corep.exists_darboux_of
 #print axioms Corep.Darboux.hdN
