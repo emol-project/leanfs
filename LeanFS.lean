@@ -203,6 +203,10 @@ import LeanFS.So210F
 import LeanFS.So210G
 import LeanFS.So210R
 import LeanFS.So210
+import LeanFS.SixJBlock
+import LeanFS.OStarCoulomb3
+import LeanFS.IStarWedge3
+import LeanFS.MSysOI
 import LeanFS.CNine
 import LeanFS.DicOdd
 import LeanFS.DicOddCoup

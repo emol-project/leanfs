@@ -11,7 +11,10 @@ branching of spins 0..3 (`brO`), the couplings U (x) x (`DUs`, `DUt`, `DUE`) and
   5. against Koster-Dimmock-Wheeler-Statz (1963), Table 83 (Gamma_4 x Gamma_8, Gamma_5 x Gamma_8, transcribed);
   6. against Butler (1981), pp. 76-77 (U T2 U by symmetry, U T1 U carried over by the tilde map);
   7. the spin-orbit block of the two U within a quartet term 4T1, 4T2 in each separation, against the statements
-     of DHS V (pp. 423-424) on d^3 (diagonal or not).
+     of DHS V (pp. 423-424) on d^3 (diagonal or not);
+  8. why tan = 2: the overlaps of the Lean and DHS lines of U T2 U are the SU(2) 6j sqrt((2j+1)(2j'+1))
+     {3/2 1 j; 3 3/2 j'} (the A2 vector has spin 3), and Butler's tilde map composed with the exchange is -1 on
+     the Lean lines, so Butler's angle on U T1 U is the same angle.
 Griffith (Theory of Transition-Metal Ions, p. 242) defines his separation as Lean does (T1 as L = 1 coupled with
 S to J; T2 = A2 x T1), so it is the Lean (= Koster) one by construction.
 Standard library only. Polynomials are dicts {(a, b): c} for x^a y^b; V n has the basis x^(n-k) y^k, k = 0..n.
@@ -805,3 +808,62 @@ K5[('phi', -1)][('zx', -3)] = r5 / r20
 ctrl3 = is_comm(koster_b(K5, 'phi', T5), True)
 print(f"control: with the scan's sqrt5/sqrt20 the map phi^8 of Gamma_5 x Gamma_8 intertwines: {ctrl3}")
 assert not ctrl3
+
+# ---------------------------------------------------------------- 8. why tan = 2, and why the same angle three times
+# All the forms on U x T2 x U are SU(2) coupling trees of four legs, spins 3/2 (u1), 1 (t), 3 (the A2 vector pA2 =
+# xy(x^4 - y^4)) and 3/2 (u3), evaluated at the fixed pA2: Lean's line j is ((u1 t)_j pA2)_{3/2} u3 (`DUt`: tU =
+# (., pA2)_3), DHS's line j' is (u1 u3)_{j'} (t pA2)_{j'} (T2 in spin 2 and 3 as (t, pA2)_2, (t, pA2)_1). The change
+# of tree is the SU(2) 6j symbol, so the overlap matrix should be sqrt((2j+1)(2j'+1)) {3/2 1 j; 3 3/2 j'}; the
+# triangle conditions leave exactly j = 3/2, 5/2 and j' = 2, 3, a 2 x 2 orthogonal block, with |entries| 1/sqrt5,
+# 2/sqrt5. Butler's U T1 U lines are the DHS lines carried by tU^-1 on the first slot (section 6); the carry composed
+# with the exchange u1 <-> u3 is -1 on the Lean lines, so (both being isometries and the exchange fixing the DHS
+# lines) Butler's angle on U T1 U is the DHS angle on U T2 U.
+def sixj(j1, j2, j3, j4, j5, j6):
+    """SU(2) 6j symbol {j1 j2 j3; j4 j5 j6}, Racah's formula (floats; arguments half-integers)."""
+    f = lambda x: math.factorial(round(x))
+    def delta(a, b, c):
+        return f(a + b - c) * f(a - b + c) * f(-a + b + c) / f(a + b + c + 1)
+    for a, b, c in ((j1, j2, j3), (j1, j5, j6), (j4, j2, j6), (j4, j5, j3)):
+        if c > a + b or c < abs(a - b) or abs((a + b + c) - round(a + b + c)) > 1e-9:
+            return 0.0
+    pre = math.sqrt(delta(j1, j2, j3) * delta(j1, j5, j6) * delta(j4, j2, j6) * delta(j4, j5, j3))
+    lo = round(max(j1 + j2 + j3, j1 + j5 + j6, j4 + j2 + j6, j4 + j5 + j3))
+    hi = round(min(j1 + j2 + j4 + j5, j2 + j3 + j5 + j6, j3 + j1 + j6 + j4))
+    return pre * sum((-1) ** t * f(t + 1) / (f(t - j1 - j2 - j3) * f(t - j1 - j5 - j6) * f(t - j4 - j2 - j6)
+                     * f(t - j4 - j5 - j3) * f(j1 + j2 + j4 + j5 - t) * f(j2 + j3 + j5 + j6 - t)
+                     * f(j3 + j1 + j6 + j4 - t)) for t in range(lo, hi + 1))
+
+def sixj_block(j4):
+    """sqrt((2j+1)(2j'+1)) {3/2 1 j; j4 3/2 j'} for the labels (N = 2j) of lean_t2 and (N = 2j') of dhs['t2']."""
+    return [[math.sqrt((N + 1) * (Np + 1)) * sixj(1.5, 1, N / 2, j4, 1.5, Np / 2) for (Np, _), _ in dhs['t2']]
+            for (N, _), _ in lean_t2]
+
+OV = [[inner(F, H) for _, H in dhs['t2']] for _, F in lean_t2]
+SJ = sixj_block(3)
+def same_up_to_line_signs(A, B):
+    """A = D1 B D2 with D1, D2 diagonal of signs (each line is fixed only up to sign): equal absolute values and
+    equal sign-invariant product A00 A11 / (A01 A10)."""
+    if any(abs(abs(A[i][k]) - abs(B[i][k])) > 1e-8 for i in range(2) for k in range(2)):
+        return False
+    return abs(A[0][0] * A[1][1] * B[0][1] * B[1][0] - B[0][0] * B[1][1] * A[0][1] * A[1][0]) < 1e-8
+
+ov_6j = same_up_to_line_signs(OV, SJ)
+rest = max(abs(sixj(1.5, 1, N / 2, 3, 1.5, jp)) for (N, _), _ in lean_t2 for jp in (0, 1, 4))
+print(f"U T2 U: the overlaps <Lean j, DHS j'> are the SU(2) 6j sqrt((2j+1)(2j'+1)) {{3/2 1 j; 3 3/2 j'}} "
+      f"(up to the sign of each line): {ov_6j};  6j with j' = 0, 1, 4 vanish: {rest < 1e-12};  "
+      f"(2j+1)(2j'+1) {{3/2 1 3/2; 3 3/2 2}}^2 = {20 * sixj(1.5, 1, 1.5, 3, 1.5, 2) ** 2:.12f} (= 1/5)")
+XL = [express(swap13(F, 2), [F_ for _, F_ in lean_t2]) for _, F in lean_t2]
+CL = [express(normalize(carry(F)), [F_ for _, F_ in lean_t1]) for _, F in lean_t2]
+# carry o exchange on the Lean U T2 U line i: sum_k XL[i][k] * carry(line k), in the Lean U T1 U basis
+CX = [[sum(XL[i][k] * CL[k][l] for k in range(2)) for l in range(2)] for i in range(2)]
+cx_minus = all(abs(CX[i][l] - (-1 if i == l else 0)) < 1e-8 for i in range(2) for l in range(2))
+carry_iso = all(abs(sum(CL[i][l].conjugate() * CL[k][l] for l in range(2)) - (1 if i == k else 0)) < 1e-8
+                for i in range(2) for k in range(2))
+print(f"the carry tU^-1 (Butler's tilde map) is an isometry between the U T2 U and U T1 U forms: {carry_iso};  "
+      f"carry o exchange is -1 on the Lean lines: {cx_minus}")
+# control: the A2 leg as spin 2 (the wrong spin) does not give the overlaps
+SJw = sixj_block(2)
+ctrl4 = same_up_to_line_signs(OV, SJw)
+print(f"control: with spin 2 in place of 3 for the A2 leg the 6j matches the overlaps: {ctrl4}")
+assert ov_6j and rest < 1e-12 and abs(20 * sixj(1.5, 1, 1.5, 3, 1.5, 2) ** 2 - 0.2) < 1e-12
+assert carry_iso and cx_minus and not ctrl4
