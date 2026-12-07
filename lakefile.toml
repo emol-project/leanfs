@@ -8,3 +8,7 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "LeanFS"
+
+# the kernel certificates of the tables (not a default target: `lake build LeanFSTables`)
+[[lean_lib]]
+name = "LeanFSTables"
