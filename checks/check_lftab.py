@@ -15,7 +15,8 @@
 #     - the double groups (tools/gen_double.py, spinor irreps from |j m>): O* and I* against the Lean-channel
 #       tables by the 6-Gamma block norms (sum over the copies of |F|^2 for each pair of intermediate labels,
 #       invariant under unitary changes of the couplings), Td* against O*, E1/2 = |1/2 +-1/2>, the single-valued
-#       irreps equal to those of the single group, the branching Gamma x 1/2 in O* (F6);
+#       irreps equal to those of the single group, the branching Gamma x 1/2 in O* (F6); for the abelian double
+#       groups C1* ... C3h* the single-valued irreps are the single group's and the spinor ones are -1 at -E;
 #  3. control: a table with one 6-Gamma entry changed, or one coupling changed, fails the verification; I* with
 #     T1, T2 exchanged fails the block norms.
 # Usage: python3 check_lftab.py   (about six minutes, most of it for I* and the double groups)
@@ -183,6 +184,25 @@ for name in ["Cinfv", "C2v", "D2", "C3v", "D3", "D3h", "C4v", "D4", "D2d", "C6v"
                     for M, (U, p) in zip(rd["matrices"], td["group"]["elements"]))
 report("double groups: E1/2 = |1/2 +-1/2> (the proper elements act by D^(1/2)), single-valued irreps = the single "
        "group's", ok_e and ok_s)
+# the abelian double groups (no 2-dimensional spinor irrep): the single-valued irreps are the single group's, and
+# the spinor irreps take -1 at the rotation by 2 pi
+ok_a, nab = True, 0
+for name in ["C1", "C2", "Cs", "C3", "C4", "C6", "S4", "C3h"]:
+    td = L.load(os.path.join(TAB, f"{name}_double.json"))
+    ts = L.load(os.path.join(TAB, f"{name}.json"))
+    idx = {L.ukey(U, p, True): i for i, (U, p) in enumerate(ts["group"]["elements"])}
+    for r in ts["irreps"]:
+        rd = td["_irrep"][r["label"]]
+        ok_a &= all(L.maxdiff(M, r["matrices"][idx[L.ukey(U, p, True)]]) < 1e-12
+                    for M, (U, p) in zip(rd["matrices"], td["group"]["elements"]))
+    mE = next(i for i, (U, p) in enumerate(td["group"]["elements"])
+              if p == 0 and L.maxdiff(U, [[-1, 0], [0, -1]]) < 1e-12)
+    for r in td["irreps"]:
+        if r["spinor"]:
+            ok_a &= L.maxdiff(r["matrices"][mE], [[-1]]) < 1e-12
+            nab += 1
+report("abelian double groups C1* ... C3h*: single-valued irreps = the single group's, spinor irreps -1 at -E",
+       ok_a and nab > 0, f"{nab} spinor irreps")
 # the conversion (a) -> (b): Gamma x E1/2 -> spinor irreps, e.g. T2 x 1/2 = E5/2 + G3/2 in O*
 conv = {(c["x"], c["z"]) for c in Od["couplings"] if c["y"] == "E1/2"}
 report("O*: T1 x 1/2 = E1/2 + G3/2, T2 x 1/2 = E5/2 + G3/2, E x 1/2 = G3/2, A2 x 1/2 = E5/2 (F6)",

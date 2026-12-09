@@ -198,7 +198,9 @@ def emit_pent(D, name, outdir, after=None):
         f"  change a < {n} at ha",
         f"  change b < {n} at hb",
         f"  change c < {n} at hc",
-        "  interval_cases a <;> interval_cases b <;> interval_cases c",
+        # one label (C1): no case split, so the plain sequence (the linter flags `<;>` there)
+        "  interval_cases a <;> interval_cases b <;> interval_cases c" if n > 1 else
+        "  interval_cases a; interval_cases b; interval_cases c",
     ]
     names = [f"rec_{a}_{b}_{c}" for a, b, c in triples]
     line = "  exacts ["

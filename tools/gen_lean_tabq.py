@@ -2,6 +2,7 @@
 
     python tools/gen_lean_tabq.py tables/lf/O_double.json OStar [outdir] [--after=TabTStarSix6]
     python tools/gen_lean_tabq.py tables/lf/D4_double.json D4StarQ --after=TabD6StarPent --data-only
+    python tools/gen_lean_tabq.py tables/lf/Oh_double.json OhStar --parity-of=OStar --after=...
 
 As tools/gen_lean_tab.py (stage B1, Q(sqrt2, i)), for the tables whose numbers need sqrt3 and sqrt5 as well
 (the cubic and icosahedral double groups). Reads a group table (format leanfs-table/1), turns every number
@@ -23,6 +24,13 @@ and writes the Lean modules (definitions in LeanFS/TabCertQ.lean)
 
 Each fact is a Bool check evaluated by `decide +kernel` and carried to Mathlib's matrices over `Zq` by the
 soundness lemmas of TabCertQ. Standard library only.
+
+A group with no faithful irrep (C2v, D2, the products G x C_i) is shown to be a group of matrices by two irreps
+together (LeanFS/TabFaith.lean). With --parity-of=<Base> the table is a product G x C_i ("parity_product_of"):
+its irreps are read from the table, its couplings are those of G (lftab.expand_parity), and the data module
+defines them as the couplings `TabCertQ.<Base>.c...` of the certified table of G, at the same scale. So no
+6-Gamma modules are written: the 6-Gamma blocks of G x C_i are those of G (`TabCertQ.<Base>.six_*`), on the
+very same coupling matrices, and so is the pentagon.
 """
 import math
 import os
@@ -220,6 +228,19 @@ def need(cond, msg):
 # ---------------------------------------------------------------- build and check
 def build(path, pentagon_check=True):
     t = L.load(path)
+    couplings, six_src = t["couplings"], t["six"]
+    par = t["group"].get("parity_product_of")
+    if par:
+        base = L.load(os.path.join(os.path.dirname(path), par + ".json"))
+        mulp = {("g", "g"): "g", ("g", "u"): "u", ("u", "g"): "u", ("u", "u"): "g"}
+        couplings = []
+        for (x, y, z), Bs in base["_cg"].items():
+            for p in "gu":
+                for q in "gu":
+                    lab = (L.parity_label(x, p), L.parity_label(y, q), L.parity_label(z, mulp[(p, q)]))
+                    if all(v in t["_irrep"] for v in lab):
+                        couplings.append({"x": lab[0], "y": lab[1], "z": lab[2], "cg": Bs, "ref": (x, y, z)})
+        six_src = []
     irr = t["irreps"]
     labels = [r["label"] for r in irr]
     ix = {s: i for i, s in enumerate(labels)}
@@ -239,9 +260,11 @@ def build(path, pentagon_check=True):
             s = sum((chi[x][g] * chi[y][g].conj() for g in range(n)), ZERO)
             need(s == (Q.of(n) if x == y else ZERO), f"characters {labels[x]} {labels[y]}")
     need(sum(d * d for d in dim) == n, "sum of dim^2")
-    cg = {}
-    for c in t["couplings"]:
+    cg, cgref = {}, {}
+    for c in couplings:
         x, y, z = ix[c["x"]], ix[c["y"]], ix[c["z"]]
+        if "ref" in c:
+            cgref[(x, y, z)] = c["ref"]
         Bs = [rmat(B) for B in c["cg"]]
         for B, Bf in zip(Bs, c["cg"]):
             need(close(B, Bf), f"coupling {c['x']} {c['y']} {c['z']}: recognition")
@@ -259,7 +282,7 @@ def build(path, pentagon_check=True):
                     P = madd(P, mm(B, adj(B)))
             need(P == eye(dim[x] * dim[y]), f"completeness {x} {y}")
     six = []
-    for s in t["six"]:
+    for s in six_src:
         a, b, c, d = (ix[v] for v in s["abcd"])
         left = [(ix[e], r, q) for e, r, q in s["left"]]
         right = [(ix[f], r, q) for f, r, q in s["right"]]
@@ -282,8 +305,9 @@ def build(path, pentagon_check=True):
                     need(ip(Ti, Tj) == (Q.of(dim[d]) if i == j else ZERO), "trees not orthonormal")
         real = all(not k & 8 for row in F for v in row for k in v.v)
         six.append(dict(abcd=(a, b, c, d), left=left, right=right, F=F, real=real))
-    npent = pentagon(len(irr), cg, six) if pentagon_check else 0
-    return dict(t=t, labels=labels, dim=dim, n=n, mul=mul, rep=rep, cg=cg, six=six, npent=npent)
+    npent = pentagon(len(irr), cg, six) if pentagon_check and not par else 0
+    return dict(t=t, labels=labels, dim=dim, n=n, mul=mul, rep=rep, cg=cg, six=six, npent=npent, cgref=cgref,
+                par=par)
 
 
 def pentagon(nirr, cg, six):
@@ -415,6 +439,9 @@ REPWORK = 4000
 # O*: 1.1e6 took 857 s and 12.5 GB in one file)
 ROWWORK = int(os.environ.get("ROWWORK", 100000))  # blocks above it are checked row by row
 MAXWORK = 200000
+# irreps^2 x elements above which the orthogonality of the characters is checked row by row (T_h*: 9408 took
+# 8.4 GB in one declaration; O*: 3072)
+CHIWORK = 4000
 
 
 def work(dim, s):
@@ -433,14 +460,15 @@ def emit(D, name, outdir, after=None, iso=True, data_only=False):
     its couplings in this form)."""
     labels, dim, n, rep, cg = D["labels"], D["dim"], D["n"], D["rep"], D["cg"]
     nl = len(labels)
-    S = scale_of(D)
+    S = D.get("S") or scale_of(D)
+    base = D.get("base")
     S2 = S * S
     E, GS, GP, GI, GR = words(D["mul"])
     ns = f"TabCertQ.{name}"
     files = {}
     out = [
         "import LeanFS.TabCertQ",
-    ] + ([f"import LeanFS.{after}"] if after else []) + [
+    ] + ([f"import LeanFS.Tab{base['name']}Data"] if base else []) + ([f"import LeanFS.{after}"] if after else []) + [
         "",
         "/-!",
         f"# Data of the table `{D['src']}` in `ℤ[√2, √3, √5, i]` (stage B2, generated)",
@@ -451,7 +479,10 @@ def emit(D, name, outdir, after=None, iso=True, data_only=False):
         f"of `m`, `ts` a sum of such terms. `r<x> g` is `{S}` times the matrix of element `g` in irrep `x`,",
         f"`c<x>_<y>_<z>` is `{S}` times the coupling `x ⊗ y → z` (rows `i * dim y + j`), `chi x g` the trace of",
         f"`r<x> g`. `mul` is the multiplication table of the {n} elements.",
-    ] + ([f"(It imports `{after}` only so that the tables are built one after another.)"] if after else []) + [
+    ] + ([f"The table is the product of `{base['src']}` with `Cᵢ` (`parity_product_of`), so",
+          f"`c<x>_<y>_<z>` is defined as the coupling `TabCertQ.{base['name']}.c…` of that table (at the same scale)",
+          "whose labels lose the parities."] if base else []) + (
+        [f"(It imports `{after}` only so that the tables are built one after another.)"] if after else []) + [
         "-/",
         "",
         f"namespace {ns}",
@@ -498,7 +529,12 @@ def emit(D, name, outdir, after=None, iso=True, data_only=False):
         for r, B in enumerate(Bs):
             out.append(f"/-- {labels[x]} ⊗ {labels[y]} → {labels[z]}" + (f", r = {r}" if len(Bs) > 1 else "")
                        + f", times {S}. -/")
-            out.append(f"def {cname(x, y, z, r, len(Bs))} : MV ({dim[x]} * {dim[y]}) {dim[z]} := {wmat(B, S)}")
+            if base:
+                bx, by, bz = (base["ix"][v] for v in D["cgref"][(x, y, z)])
+                rhs = f"TabCertQ.{base['name']}.{cname(bx, by, bz, r, len(Bs))}"
+            else:
+                rhs = wmat(B, S)
+            out.append(f"def {cname(x, y, z, r, len(Bs))} : MV ({dim[x]} * {dim[y]}) {dim[z]} := {rhs}")
     out.append("")
     out.append(f"end {ns}")
     files[f"Tab{name}Data.lean"] = out
@@ -522,7 +558,13 @@ def emit(D, name, outdir, after=None, iso=True, data_only=False):
         "  `x ⊗ y` add up to the identity.",
     ] if iso else [
         "* `cg_<x>_<y>_<z>` : the coupling intertwines (its norms and orthogonality: `TabCol.TabC.orthX`).",
-    ]) + [
+    ]) + ([
+        f"* The table is the product of `{base['src']}` with `Cᵢ`: its couplings are those of that table (the data",
+        f"  module defines them as the couplings of `TabCertQ.{base['name']}`), so its 6-Γ blocks are those of that",
+        "  table, on the same coupling matrices (" + ("`TabCert.D4Star.six_*`, the same numbers over `ℤ[√2, i]`" if base["name"] == "D4StarQ"
+                                                  else f"`TabCertQ.{base['name']}.six_*`")
+        + f"), and so is the pentagon (`TabCertQ.{base['name']}.pentagon`).",
+    ] if base else []) + [
         "-/",
         "",
         f"namespace {ns}",
@@ -558,17 +600,52 @@ def emit(D, name, outdir, after=None, iso=True, data_only=False):
         th.append(f"    Mof (r{x} g) * adj (Mof (r{x} g)) = ({S} : ℤ) ^ 2 • 1 :=")
         th.append(f"  rep_of_gens (by decide) words id_{x} {chain(names, sizes)}")
         th.append("")
-    th.append(f"theorem chi_orth : ∀ x y : Fin {nl}, ∑ g, dq (chi x g) * cj (dq (chi y g)) =")
-    th.append(f"    if x = y then (({S2 * n} : ℤ) : Zq) else 0 :=")
-    th.append("  chi_of_check (chi := chi) (by decide +kernel)")
+    if nl * nl * n <= CHIWORK:
+        th.append(f"theorem chi_orth : ∀ x y : Fin {nl}, ∑ g, dq (chi x g) * cj (dq (chi y g)) =")
+        th.append(f"    if x = y then (({S2 * n} : ℤ) : Zq) else 0 :=")
+        th.append("  chi_of_check (chi := chi) (by decide +kernel)")
+    else:
+        # many irreps: one declaration per row of the check (LeanFS/TabChiRow.lean), to save memory
+        th.insert(0, "import LeanFS.TabChiRow")
+        for x in range(nl):
+            th.append(f"theorem chi_row_{x} : chiRow {S2 * n} chi ⟨{x}, by decide⟩ = true := by decide +kernel")
+        th.append(f"theorem chi_orth : ∀ x y : Fin {nl}, ∑ g, dq (chi x g) * cj (dq (chi y g)) =")
+        th.append(f"    if x = y then (({S2 * n} : ℤ) : Zq) else 0 :=")
+        th.append("  chi_of_rows (chi := chi) fun x => by")
+        th.append("    obtain ⟨x, hx⟩ := x")
+        th.append(f"    change x < {nl} at hx")
+        th.append("    interval_cases x")
+        line = "    exacts ["
+        for x in range(nl):
+            piece = f"chi_row_{x}" + (", " if x < nl - 1 else "]")
+            if len(line) + len(piece) > 118:
+                th.append(line.rstrip())
+                line = "      "
+            line += piece
+        th.append(line)
     th.append("")
     th.append(f"theorem dim_sq : {' + '.join(f'{d} ^ 2' for d in dim)} = {n} := by norm_num")
     th.append("")
-    faith = next(x for x in range(nl) if len({tuple(tuple(hash(v) for v in row) for row in M) for M in rep[x]}) == n
-                 and len({tuple(tuple(frozenset(v.v.items()) for v in row) for row in M) for M in rep[x]}) == n)
-    th.append(f"/-- Irrep {labels[faith]} separates the elements. -/")
-    th.append(f"theorem faithful : ∀ g h, Mof (r{faith} g) = Mof (r{faith} h) → g = h :=")
-    th.append(f"  faith_of_check (r := r{faith}) (by decide +kernel)")
+    def key(M):
+        return tuple(tuple(frozenset(v.v.items()) for v in row) for row in M)
+    faith = next((x for x in range(nl) if len({key(M) for M in rep[x]}) == n), None)
+    if faith is not None:
+        th.append(f"/-- Irrep {labels[faith]} separates the elements. -/")
+        th.append(f"theorem faithful : ∀ g h, Mof (r{faith} g) = Mof (r{faith} h) → g = h :=")
+        th.append(f"  faith_of_check (r := r{faith}) (by decide +kernel)")
+    else:
+        import itertools
+        fs = next((c for k in (2, 3) for c in itertools.combinations(range(nl), k)
+                   if len({tuple(key(rep[x][g]) for x in c) for g in range(n)}) == n), None)
+        need(fs is not None, "no three irreps separate the elements")
+        word = {2: "two", 3: "three"}[len(fs)]
+        th.insert(0, "import LeanFS.TabFaith")
+        th = [x.replace("`faithful` : one irrep", f"`faithful` : {word} irreps").replace(
+            "  separates the elements, so", "  together separate the elements, so") for x in th]
+        th.append(f"/-- No irrep is faithful; irreps {', '.join(labels[x] for x in fs)} together separate the elements. -/")
+        th.append("theorem faithful : ∀ g h, " + " → ".join(f"Mof (r{x} g) = Mof (r{x} h)" for x in fs) + " → g = h :=")
+        th.append(f"  faith{len(fs)}_of_check " + " ".join(f"(r{chr(0x2080 + i + 1)} := r{x})" for i, x in enumerate(fs))
+                  + " (by decide +kernel)")
     th.append("")
     for (x, y, z), Bs in sorted(cg.items()):
         names = [cname(x, y, z, r, len(Bs)) for r in range(len(Bs))]
@@ -706,6 +783,23 @@ def emit(D, name, outdir, after=None, iso=True, data_only=False):
     return written
 
 
+def attach_base(D, parof, leandir, path):
+    """For a parity product G x C_i: the Lean name `parof` of the certified table of G, whose data module
+    leandir/Tab<parof>Data.lean gives the scale (the product is stored at the same scale) and must be the table
+    "parity_product_of"; the labels of G index its couplings."""
+    import re
+    bdata = os.path.join(leandir, f"Tab{parof}Data.lean")
+    txt = open(bdata, encoding="utf-8").read()
+    m = re.search(r"Every matrix is stored times the scale `(\d+)`", txt)
+    src = re.search(r"from `tables/lf/([^`]+)`", txt).group(1)
+    need(src == D["par"] + ".json", f"{bdata} is the table {src}, not {D['par']}.json")
+    S = int(m.group(1))
+    need(S % scale_of(D) == 0, f"scale {scale_of(D)} does not divide the scale {S} of {parof}")
+    bt_ = L.load(os.path.join(os.path.dirname(path), src))
+    D["S"] = S
+    D["base"] = dict(name=parof, src=src, ix={r["label"]: i for i, r in enumerate(bt_["irreps"])})
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     path, name = args[0], args[1]
@@ -713,14 +807,23 @@ def main():
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "LeanFS")
     pent = "--no-pentagon" not in sys.argv
     after = next((a[len("--after="):] for a in sys.argv[1:] if a.startswith("--after=")), None)
+    parof = next((a[len("--parity-of="):] for a in sys.argv[1:] if a.startswith("--parity-of=")), None)
     try:
         D = build(path, pentagon_check=pent)
     except Fail as e:
         print("FAIL", e)
         sys.exit(1)
     D["src"] = os.path.basename(path)
+    if D["par"] and not parof:
+        sys.exit(f"error: {D['src']} is a parity product of {D['par']}: give --parity-of=<Lean name of its table>")
+    if parof:
+        try:
+            attach_base(D, parof, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "LeanFS"), path)
+        except Fail as e:
+            print("FAIL", e)
+            sys.exit(1)
     print(f"{name}: {len(D['labels'])} irreps, {len(D['cg'])} couplings, {len(D['six'])} blocks, "
-          f"{D['npent']} pentagon identities, all exact; scale {scale_of(D)}")
+          f"{D['npent']} pentagon identities, all exact; scale {D.get('S') or scale_of(D)}")
     for fn, k in emit(D, name, outdir, after, data_only="--data-only" in sys.argv):
         print(f"wrote {fn} ({k} lines)")
 

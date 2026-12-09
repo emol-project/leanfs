@@ -413,6 +413,12 @@ def label_all(E, kind):
     for k, b in enumerate(base):
         groups.setdefault(keyf(b), []).append(k)
     for key, ks in groups.items():
+        if len(ks) > 2 and kind != "linear" and len(base[ks[0]]) == 5:
+            # several complex pairs (C6: E1, E2): the subscript k of chi(R0) = exp(+-2 pi i k / n0)
+            for k in ks:
+                z = E.irreps[k]["chi"][R0]
+                base[k][1] = str(round(abs(cmath.phase(z)) * n0 / (2 * math.pi)))
+            continue
         if len(ks) < 2 or kind == "linear" or len(base[ks[0]]) == 5:
             continue
         letter = key[0]
@@ -594,10 +600,16 @@ SINGLE = {
     "Td": ([rot((1, 1, 1), 3), S(4)], 24, 4, "point"),
     "O": ([rot((1, 1, 1), 3), rot(Z, 4)], 24, 4, "point"),
     "I": ([rot((0, 1, PHI), 5), rot((1, 1, 1), 3)], 60, 6, "point"),
+    # the cyclic crystallographic groups (2026-12-09): with these the 32 crystallographic point groups are complete
+    "C3": ([rot(Z, 3)], 3, 4, "point"),
+    "C4": ([rot(Z, 4)], 4, 4, "point"),
+    "C6": ([rot(Z, 6)], 6, 6, "point"),
+    "S4": ([S(4)], 4, 4, "point"),
+    "C3h": ([rot(Z, 3), sigma(Z)], 6, 6, "point"),
     "Cinfv": ([rot(Z, NLIN), sigma(Y)], 2 * NLIN, 8, "linear"),
 }
 PRODUCTS = {"Ci": "C1", "C2h": "C2", "D2h": "D2", "D3d": "D3", "D4h": "D4", "D6h": "D6", "Th": "T", "Oh": "O",
-            "Ih": "I", "Dinfh": "Cinfv"}
+            "Ih": "I", "Dinfh": "Cinfv", "S6": "C3", "C4h": "C4", "C6h": "C6"}
 LSUB = 4
 LIN_KEEP, LIN_SIX = 8, 4
 

@@ -66,11 +66,16 @@ Three independent layers, in increasing strength:
    Frobenius–Schur indicators, couplings are isometric intertwiners in the number the characters require, the
    stored 6-Γ equal the recomputed ones and are unitary, cfp are normalized, and tables written by different code
    agree in gauge-invariant quantities. The `d`-like shell `h` of `I` agrees with the atomic `dⁿ` cfp in gauge-invariant sums.
-2. **Thirteen double-group tables are certified by the Lean kernel**: `D₄*`, `T*`, `O*`, `T_d*`, `C₂ᵥ*`, `D₂*`,
-   `C₃ᵥ*`, `D₃*`, `C₄ᵥ*`, `D₂d*`, `D₃ₕ*`, `C₆ᵥ*`, `D₆*`. For these, every irrep, every coupling and every 6-Γ
-   block of the JSON file is checked exactly (numbers in `ℤ[√2, √3, √5, i]`), and the 6-Γ satisfy the pentagon
-   (Biedenharn–Elliott) identity. `I*` and `C∞v*`, the single groups, the shells and the operator tables are checked
-   in Python only (layer 1; `I*` is in addition rebuilt in exact arithmetic).
+2. **The tables of all 32 crystallographic point groups and of their 32 double groups are certified by the
+   Lean kernel** (64 tables): the double groups `D₄*`, `T*`, `O*`, `T_d*`, `C₂ᵥ*`, `D₂*`, `C₃ᵥ*`, `D₃*`, `C₄ᵥ*`, `D₂d*`, `D₃ₕ*`, `C₆ᵥ*`, `D₆*`, `C₁*`, `C₂*`, `C_s*`, `C₃*`, `C₄*`, `C₆*`, `S₄*`, `C₃ₕ*`; the single groups
+   `C₁`, `C₂`, `C_s`, `C₂ᵥ`, `D₂`, `C₃ᵥ`, `D₃`, `C₄ᵥ`, `D₄`, `D₂d`, `D₃ₕ`, `C₆ᵥ`, `D₆`, `T`, `T_d`, `O`, `C₃`, `C₄`, `C₆`, `S₄`, `C₃ₕ`; and the products with inversion
+   `Cᵢ`, `C₂ₕ`, `D₂ₕ`, `D₃d`, `D₄ₕ`, `D₆ₕ`, `S₆`, `C₄ₕ`, `C₆ₕ`, `T_h`, `O_h` and `Cᵢ*`, `C₂ₕ*`, `D₂ₕ*`, `D₃d*`, `D₄ₕ*`, `D₆ₕ*`, `S₆*`, `C₄ₕ*`, `C₆ₕ*`, `T_h*`, `O_h*`. For these, every irrep,
+   every coupling and every 6-Γ block of the JSON file is checked exactly (numbers in `ℤ[√2, √3, √5, i]`), and the
+   6-Γ satisfy the pentagon (Biedenharn–Elliott) identity. (For a product `G × Cᵢ` the file stores the irreps; its
+   couplings and 6-Γ are those of `G`, with the parities multiplied: the kernel checks its irreps and that the
+   couplings of `G` couple them, and its 6-Γ and pentagon are those of `G`.) The icosahedral tables (`I`, `I_h`,
+   `I*`, `I_h*`), the linear ones (`C∞v`, `D∞h`), the shells and the operator tables are checked in Python only
+   (layer 1; `I*` is in addition rebuilt in exact arithmetic).
 3. **The formulas the tables are used in are proved for every phase convention** (Section 4): that cfp give the
    matrix elements of one- and two-body operators, the particle–hole relation, seniority, the 6j/9j recouplings.
 
@@ -143,7 +148,7 @@ to the statements ([MODULE_MAP.md](MODULE_MAP.md) has the full list).
 ## 6. What is not (yet) there
 
 - `⟨l‖Cᵏ‖l′⟩` is an input, not derived (its closed form is standard).
-- `I*` and `C∞v*` tables: Python checks only (Section 2).
+- The icosahedral and linear tables (`I`, `I_h`, `I*`, `I_h*`, `C∞v`, `D∞h`): Python checks only (Section 2).
 - The number of Coulomb parameters in `G′ⁿ`, `I′ⁿ` of `I*` is checked numerically only (for `Uⁿ` of `O*` the count 3
   is proved).
 - States not fixed by seniority (`j ≥ 9/2`, the `f` shell beyond `f³`): Lean treats them as multiplicity labels of
