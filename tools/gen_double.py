@@ -37,9 +37,12 @@ import gen_groups as GG  # noqa: E402
 TAB = os.path.join(ROOT, "tables", "lf")
 CORES = ["Cinfv", "C2v", "D2", "C3v", "D3", "D3h", "C4v", "D4", "D2d", "C6v", "D6", "T", "Td", "O", "I",
          # the abelian crystallographic groups (2026-12-09): with these the 32 double groups are complete
-         "C1", "C2", "Cs", "C3", "C4", "C6", "S4", "C3h"]
+         "C1", "C2", "Cs", "C3", "C4", "C6", "S4", "C3h",
+         # the common non-crystallographic molecular groups (v1.8.0)
+         "C5v", "D5", "D5h", "D4d"]
 PRODUCTS = {"D2h": "D2", "D3d": "D3", "D4h": "D4", "D6h": "D6", "Th": "T", "Oh": "O", "Ih": "I", "Dinfh": "Cinfv",
-            "Ci": "C1", "C2h": "C2", "S6": "C3", "C4h": "C4", "C6h": "C6"}
+            "Ci": "C1", "C2h": "C2", "S6": "C3", "C4h": "C4", "C6h": "C6",
+            "D5d": "D5"}
 LETTER = {1: "A", 2: "E", 4: "G", 6: "I"}
 OMEGA_MAX2 = 15          # linear: spinors Omega <= 15/2 kept
 OMEGA_SIX2 = 7           # linear: 6-Gamma among Omega <= 7/2 and Lambda <= 4 (wait: see LIN_SIX)

@@ -69,8 +69,9 @@ Three independent layers, in increasing strength:
 2. **The tables of all 32 crystallographic point groups and of their 32 double groups are certified by the
    Lean kernel** (64 tables): the double groups `D₄*`, `T*`, `O*`, `T_d*`, `C₂ᵥ*`, `D₂*`, `C₃ᵥ*`, `D₃*`, `C₄ᵥ*`, `D₂d*`, `D₃ₕ*`, `C₆ᵥ*`, `D₆*`, `C₁*`, `C₂*`, `C_s*`, `C₃*`, `C₄*`, `C₆*`, `S₄*`, `C₃ₕ*`; the single groups
    `C₁`, `C₂`, `C_s`, `C₂ᵥ`, `D₂`, `C₃ᵥ`, `D₃`, `C₄ᵥ`, `D₄`, `D₂d`, `D₃ₕ`, `C₆ᵥ`, `D₆`, `T`, `T_d`, `O`, `C₃`, `C₄`, `C₆`, `S₄`, `C₃ₕ`; and the products with inversion
-   `Cᵢ`, `C₂ₕ`, `D₂ₕ`, `D₃d`, `D₄ₕ`, `D₆ₕ`, `S₆`, `C₄ₕ`, `C₆ₕ`, `T_h`, `O_h` and `Cᵢ*`, `C₂ₕ*`, `D₂ₕ*`, `D₃d*`, `D₄ₕ*`, `D₆ₕ*`, `S₆*`, `C₄ₕ*`, `C₆ₕ*`, `T_h*`, `O_h*`. For these, every irrep,
-   every coupling and every 6-Γ block of the JSON file is checked exactly (numbers in `ℤ[√2, √3, √5, i]`), and the
+   `Cᵢ`, `C₂ₕ`, `D₂ₕ`, `D₃d`, `D₄ₕ`, `D₆ₕ`, `S₆`, `C₄ₕ`, `C₆ₕ`, `T_h`, `O_h` and `Cᵢ*`, `C₂ₕ*`, `D₂ₕ*`, `D₃d*`, `D₄ₕ*`, `D₆ₕ*`, `S₆*`, `C₄ₕ*`, `C₆ₕ*`, `T_h*`, `O_h*`; and, beyond the crystallographic ones, the molecular groups `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and their double groups (10 more tables). For these, every irrep,
+   every coupling and every 6-Γ block of the JSON file is checked exactly (numbers in `ℤ[√2, √3, √5, i]`; for the
+   five-fold groups in `ℤ[√2, √5, √(10 + 2√5), i]`, since `sin 72° = √(10 + 2√5)/4`, and for `D₄d*` in `ℤ[√2, √(2 + √2), i]`), and the
    6-Γ satisfy the pentagon (Biedenharn–Elliott) identity. (For a product `G × Cᵢ` the file stores the irreps; its
    couplings and 6-Γ are those of `G`, with the parities multiplied: the kernel checks its irreps and that the
    couplings of `G` couple them, and its 6-Γ and pentagon are those of `G`.) The icosahedral tables (`I`, `I_h`,

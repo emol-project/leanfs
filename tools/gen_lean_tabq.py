@@ -3,6 +3,7 @@
     python tools/gen_lean_tabq.py tables/lf/O_double.json OStar [outdir] [--after=TabTStarSix6]
     python tools/gen_lean_tabq.py tables/lf/D4_double.json D4StarQ --after=TabD6StarPent --data-only
     python tools/gen_lean_tabq.py tables/lf/Oh_double.json OhStar --parity-of=OStar --after=...
+    python tools/gen_lean_tabq.py tables/lf/C5v.json C5v --field=K5 --after=...
 
 As tools/gen_lean_tab.py (stage B1, Q(sqrt2, i)), for the tables whose numbers need sqrt3 and sqrt5 as well
 (the cubic and icosahedral double groups). Reads a group table (format leanfs-table/1), turns every number
@@ -31,6 +32,12 @@ its irreps are read from the table, its couplings are those of G (lftab.expand_p
 defines them as the couplings `TabCertQ.<Base>.c...` of the certified table of G, at the same scale. So no
 6-Gamma modules are written: the 6-Gamma blocks of G x C_i are those of G (`TabCertQ.<Base>.six_*`), on the
 very same coupling matrices, and so is the pentagon.
+
+With --field=K5 or --field=K8 the numbers are exact in Q(sqrt2, sqrt5, sqrt(10 + 2 sqrt5), i) (the five-fold groups
+C5v, D5, D5h, D5d and their double groups: 4 sin 72 deg = sqrt(10 + 2 sqrt5)) or in Q(sqrt2, sqrt(2 + sqrt2), i) (the
+double group of D4d: 2 cos 22.5 deg = sqrt(2 + sqrt2)), and the modules use the library LeanFS/TabCertK5.lean or
+TabCertK8.lean (and TabFaithK5, ..., written by tools/gen_lean_field.py) in place of TabCertQ. A level sqrt r of
+these fields has its radicand r in the level below. Without --field (Q) the output is as before.
 """
 import math
 import os
@@ -40,12 +47,59 @@ from fractions import Fraction as Fr
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lftab as L  # noqa: E402
 
-PR = (2, 3, 5)          # bits 0, 1, 2 of a mask; bit 3 is i
-SQ = [math.sqrt(math.prod(p for k, p in enumerate(PR) if m >> k & 1)) for m in range(8)]
+# The fields. Bit k of a mask is the k-th square root, whose square RAD[k] lies in the levels below (a dict
+# mask -> integer); the last bit is i. "Q" is Q(sqrt2, sqrt3, sqrt5, i) (LeanFS/TabCertQ.lean, the 64
+# crystallographic tables); "K5" is Q(sqrt2, sqrt5, sqrt(10 + 2 sqrt5), i) with 4 sin 72 deg = sqrt(10 + 2 sqrt5), for
+# the five-fold groups, and "K8" is Q(sqrt2, sqrt(2 + sqrt2), i) with 2 cos 22.5 deg = sqrt(2 + sqrt2), for the double
+# group of D4d (LeanFS/TabCertK5.lean, TabCertK8.lean, written by tools/gen_lean_field.py).
+FIELDS = {
+    "Q": dict(rad=[{0: 2}, {0: 3}, {0: 5}, {0: -1}], name="Q(sqrt2, sqrt3, sqrt5, i)",
+              lean="ℤ[√2, √3, √5, i]", term="`c √(2^m₀ 3^m₁ 5^m₂) i^m₃` for the bits `m₀ … m₃`"),
+    "K5": dict(rad=[{0: 2}, {0: 5}, {0: 10, 2: 2}, {0: -1}], name="Q(sqrt2, sqrt5, sqrt(10 + 2 sqrt5), i)",
+               lean="ℤ[√2, √5, √(10 + 2√5), i]",
+               term="`c √2^m₀ √5^m₁ √(10 + 2√5)^m₂ i^m₃` for the bits `m₀ … m₃`"),
+    "K8": dict(rad=[{0: 2}, {0: 2, 1: 1}, {0: -1}], name="Q(sqrt2, sqrt(2 + sqrt2), i)",
+               lean="ℤ[√2, √(2 + √2), i]", term="`c √2^m₀ √(2 + √2)^m₁ i^m₂` for the bits `m₀ … m₂`"),
+}
+FIELD, RAD, IB, SQ, RATIONAL, PR = None, None, None, None, None, None
+_mono = {}
+
+
+def set_field(f):
+    """Select the field: RAD, the bit IB of i, SQ[m] the float of the real monomial m."""
+    global FIELD, RAD, IB, SQ, RATIONAL, PR
+    FIELD, RAD = f, FIELDS[f]["rad"]
+    IB = 1 << (len(RAD) - 1)
+    RATIONAL = all(set(r) == {0} for r in RAD)
+    PR = [r[0] for r in RAD[:-1]] if RATIONAL else None
+    SQ = [1.0] * IB
+    for k in range(len(RAD) - 1):
+        b = math.sqrt(sum(c * SQ[m] for m, c in RAD[k].items()))
+        for m in range(1 << k, 1 << (k + 1)):
+            SQ[m] = SQ[m - (1 << k)] * b
+    _mono.clear()
+    _cache.clear()
 
 
 def _fac(m):
     return math.prod(p for k, p in enumerate(PR) if m >> k & 1)
+
+
+def _mono_mul(k1, k2):
+    """The product of the monomials k1, k2 as a dict mask -> integer (radicands in the levels below)."""
+    key = (k1, k2)
+    if key not in _mono:
+        res = {k1 ^ k2: 1}
+        for b in range(len(RAD)):
+            if (k1 & k2) >> b & 1:
+                new = {}
+                for m, c in res.items():
+                    for r, d in RAD[b].items():
+                        for mm_, e in _mono_mul(m, r).items():
+                            new[mm_] = new.get(mm_, 0) + c * d * e
+                res = {m: c for m, c in new.items() if c}
+        _mono[key] = res
+    return _mono[key]
 
 
 class Q:
@@ -73,20 +127,26 @@ class Q:
 
     def __mul__(self, o):
         v = {}
+        if RATIONAL:
+            for k1, c1 in self.v.items():
+                for k2, c2 in o.v.items():
+                    c = c1 * c2 * _fac(k1 & k2 & (IB - 1))
+                    if k1 & k2 & IB:
+                        c = -c
+                    k = k1 ^ k2
+                    v[k] = v.get(k, 0) + c
+            return Q(v)
         for k1, c1 in self.v.items():
             for k2, c2 in o.v.items():
-                c = c1 * c2 * _fac(k1 & k2 & 7)
-                if k1 & k2 & 8:
-                    c = -c
-                k = k1 ^ k2
-                v[k] = v.get(k, 0) + c
+                for k, e in _mono_mul(k1, k2).items():
+                    v[k] = v.get(k, 0) + c1 * c2 * e
         return Q(v)
 
     def scale(self, q):
         return Q({k: c * q for k, c in self.v.items()})
 
     def conj(self):
-        return Q({k: (-c if k & 8 else c) for k, c in self.v.items()})
+        return Q({k: (-c if k & IB else c) for k, c in self.v.items()})
 
     def __eq__(self, o):
         return self.v == o.v
@@ -98,8 +158,8 @@ class Q:
         return not self.v
 
     def cplx(self):
-        re = sum(float(c) * SQ[k & 7] for k, c in self.v.items() if not k & 8)
-        im = sum(float(c) * SQ[k & 7] for k, c in self.v.items() if k & 8)
+        re = sum(float(c) * SQ[k & (IB - 1)] for k, c in self.v.items() if not k & IB)
+        im = sum(float(c) * SQ[k & (IB - 1)] for k, c in self.v.items() if k & IB)
         return complex(re, im)
 
 
@@ -108,19 +168,19 @@ DENS = (1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 30, 40, 48, 60)
 
 
 def rec_real(x):
-    """x as one term r sqrt(m) (smallest denominator), else two terms; a dict over masks 0..7, or None."""
+    """x as one term r sqrt(m) (smallest denominator), else two terms; a dict over the real masks, or None."""
     if abs(x) < 1e-12:
         return {}
     best = None
-    for m in range(8):
+    for m in range(IB):
         y = x / SQ[m]
         f = Fr(y).limit_denominator(20000)
         if abs(float(f) - y) < 1e-11 and (best is None or f.denominator < best[1].denominator):
             best = (m, f)
     if best is not None:
         return {best[0]: best[1]}
-    for m1 in range(8):
-        for m2 in range(m1 + 1, 8):
+    for m1 in range(IB):
+        for m2 in range(m1 + 1, IB):
             for den in DENS:
                 for bn in range(-6 * den, 6 * den + 1):
                     if bn == 0:
@@ -133,6 +193,7 @@ def rec_real(x):
 
 
 _cache = {}
+set_field("Q")
 
 
 def rec(z):
@@ -142,9 +203,9 @@ def rec(z):
         return _cache[key]
     re, im = rec_real(z.real), rec_real(z.imag)
     if re is None or im is None:
-        raise ValueError(f"{z} is not in Q(sqrt2, sqrt3, sqrt5, i) with small denominators")
+        raise ValueError(f"{z} is not in {FIELDS[FIELD]['name']} with small denominators")
     v = dict(re)
-    v.update({k | 8: c for k, c in im.items()})
+    v.update({k | IB: c for k, c in im.items()})
     _cache[key] = Q(v)
     return _cache[key]
 
@@ -303,7 +364,7 @@ def build(path, pentagon_check=True):
             for i, Ti in enumerate(T):
                 for j, Tj in enumerate(T):
                     need(ip(Ti, Tj) == (Q.of(dim[d]) if i == j else ZERO), "trees not orthonormal")
-        real = all(not k & 8 for row in F for v in row for k in v.v)
+        real = all(not k & IB for row in F for v in row for k in v.v)
         six.append(dict(abcd=(a, b, c, d), left=left, right=right, F=F, real=real))
     npent = pentagon(len(irr), cg, six) if pentagon_check and not par else 0
     return dict(t=t, labels=labels, dim=dim, n=n, mul=mul, rep=rep, cg=cg, six=six, npent=npent, cgref=cgref,
@@ -775,12 +836,33 @@ def emit(D, name, outdir, after=None, iso=True, data_only=False):
         files = {f"Tab{name}Data.lean": files[f"Tab{name}Data.lean"]}
     written = []
     for fn, lines in files.items():
-        txt = "\n".join(lines) + "\n"
+        txt = for_field("\n".join(lines) + "\n")
         p = os.path.join(outdir, fn)
         with open(p, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(txt)
         written.append((fn, txt.count("\n")))
     return written
+
+
+def for_field(txt):
+    """The text of a module over the selected field: the library TabCert<F> (tools/gen_lean_field.py) in place of
+    TabCertQ, and the name of the field. Over Q the text is unchanged."""
+    if FIELD == "Q":
+        return txt
+    import re
+    txt = re.sub(r"\bTabCertQ\b", "TabCert" + FIELD, txt)
+    txt = re.sub(r"\bTab(Pent|SixRow|ChiRow|Faith)\b", r"Tab\g<1>" + FIELD, txt)
+    for k in ("lean", "term"):
+        txt = txt.replace(FIELDS["Q"][k], FIELDS[FIELD][k])
+    return txt
+
+
+def field_arg(argv):
+    """--field=Q (default), K5 or K8."""
+    f = next((a[len("--field="):] for a in argv if a.startswith("--field=")), "Q")
+    if f not in FIELDS:
+        sys.exit(f"error: unknown field {f}")
+    set_field(f)
 
 
 def attach_base(D, parof, leandir, path):
@@ -808,6 +890,7 @@ def main():
     pent = "--no-pentagon" not in sys.argv
     after = next((a[len("--after="):] for a in sys.argv[1:] if a.startswith("--after=")), None)
     parof = next((a[len("--parity-of="):] for a in sys.argv[1:] if a.startswith("--parity-of=")), None)
+    field_arg(sys.argv[1:])
     try:
         D = build(path, pentagon_check=pent)
     except Fail as e:

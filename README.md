@@ -5,11 +5,11 @@ ORCID [0009-0004-7674-5540](https://orcid.org/0009-0004-7674-5540)) and
 Takeshi Noro (Independent Researcher, Sapporo, Hokkaido, Japan;
 ORCID [0009-0005-5486-0350](https://orcid.org/0009-0005-5486-0350)).
 
-**Version 1.7.0** (2026-12-09). Lean 4 with Mathlib
+**Version 1.8.0** (2026-12-09). Lean 4 with Mathlib
 (`lean-toolchain`, `lakefile.toml`). License: Apache-2.0 (`LICENSE`).
 About 65,000 lines in 251 files (250 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`), see `checks/Axioms.lean`. The kernel certificates of the tables of
-`tables/lf/` (`LeanFSTables`, not built by default, see Build) are another 425,500 lines in 517 files, mostly generated.
+`tables/lf/` (`LeanFSTables`, not built by default, see Build) are another 632,100 lines in 635 files, mostly generated.
 
 Phase conventions are the most common source of errors in the algebra of configuration state functions (CSFs):
 signs of coefficients of fractional parentage (cfp), particle–hole conjugation, the order of couplings, the
@@ -43,9 +43,10 @@ as `python3 checks/check_example.py`. Build the Lean library: see [Build](#build
 
 - **Every table** is verified by `tools/lftab.py verify` (unitary irreps, isometric intertwiners, unitary 6-Γ,
   normalized cfp, agreement between tables written by different code).
-- **The tables of all 32 crystallographic point groups and of their 32 double groups** (64 tables) are in
-  addition **certified by the Lean kernel**, number by number, with the pentagon; the icosahedral tables (`I*` is
-  rebuilt in exact arithmetic) and the linear ones are checked in Python.
+- **The tables of all 32 crystallographic point groups and of their 32 double groups** (64 tables), and of the
+  non-crystallographic molecular groups `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and their double groups (10 tables), are in addition
+  **certified by the Lean kernel**, number by number, with the pentagon; the icosahedral tables (`I*` is rebuilt in
+  exact arithmetic) and the linear ones are checked in Python.
 - **The formulas** the tables enter (cfp → matrix elements of one- and two-body operators, particle–hole,
   seniority, 6j/9j recoupling) are **proved in Lean for every convention**.
 - The tables are in one convention; books use others. Comparisons with the literature are made through
@@ -81,10 +82,10 @@ lake env lean checks/Axioms.lean
 sh checks/run_all.sh      # build, axioms and all numerical checks (Python 3, standard library only)
 ```
 
-The kernel certificates of the tables (`LeanFSTables`: the 32 crystallographic point groups and their 32 double groups; the double groups
+The kernel certificates of the tables (`LeanFSTables`: the 32 crystallographic point groups and their 32 double groups, and `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and their double groups over `ℤ[√2, √5, √(10 + 2√5), i]` and, for `D₄d*`, `ℤ[√2, √(2 + √2), i]`; the double groups
 `D₄*`, `T*`, `O*`, `T_d*`, `C₂ᵥ*`, `D₂*`, `C₃ᵥ*`, `D₃*`, `C₄ᵥ*`, `D₂d*`, `D₃ₕ*`, `C₆ᵥ*`, `D₆*`, `C₁*`, `C₂*`, `C_s*`, `C₃*`, `C₄*`, `C₆*`, `S₄*`, `C₃ₕ*`, the single groups `C₁`, `C₂`, `C_s`, `C₂ᵥ`, `D₂`, `C₃ᵥ`, `D₃`, `C₄ᵥ`, `D₄`, `D₂d`, `D₃ₕ`, `C₆ᵥ`, `D₆`, `T`, `T_d`, `O`, `C₃`, `C₄`, `C₆`, `S₄`, `C₃ₕ`, and the products with
 inversion `Cᵢ`, `C₂ₕ`, `D₂ₕ`, `D₃d`, `D₄ₕ`, `D₆ₕ`, `S₆`, `C₄ₕ`, `C₆ₕ`, `T_h`, `O_h` and `Cᵢ*`, `C₂ₕ*`, `D₂ₕ*`, `D₃d*`, `D₄ₕ*`, `D₆ₕ*`, `S₆*`, `C₄ₕ*`, `C₆ₕ*`, `T_h*`, `O_h*`) are not built by `lake build`; they take
-about three hours (the sum over the modules, built one at a time) and up to 7 GB for one module (the modules are chained in two lines, so that at most two are built at a time; the pentagon modules and those of the single groups and the products with inversion continue the second line):
+about four hours (the sum over the modules, built one at a time) and up to 7 GB for one module (the modules are chained in two lines, so that at most two are built at a time; the pentagon modules and those of the single groups and the products with inversion continue the second line):
 
 ```
 lake build LeanFSTables
@@ -121,4 +122,5 @@ v1.3.1 is [10.5281/zenodo.24819016](https://doi.org/10.5281/zenodo.24819016),
 v1.4.0 is [10.5281/zenodo.24856494](https://doi.org/10.5281/zenodo.24856494),
 v1.5.0 is [10.5281/zenodo.24915006](https://doi.org/10.5281/zenodo.24915006),
 v1.6.0 is [10.5281/zenodo.24991935](https://doi.org/10.5281/zenodo.24991935),
-v1.6.1 is [10.5281/zenodo.24995158](https://doi.org/10.5281/zenodo.24995158).
+v1.6.1 is [10.5281/zenodo.24995158](https://doi.org/10.5281/zenodo.24995158),
+v1.7.0 is [10.5281/zenodo.25010499](https://doi.org/10.5281/zenodo.25010499).

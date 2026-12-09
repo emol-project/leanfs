@@ -13,7 +13,8 @@ Reads the table as tools/gen_lean_tabq.py does (with all its exact checks) and w
   LeanFS/Tab<Name>Pent.lean      the pentagon equation for the whole table (`TabPent.Tab.pentagon`)
 
 Each file imports the one before (and `Tab<Name>PentData` imports `--after`), so that lake builds them one at a
-time. Standard library only.
+time. With --field=K5 or --field=K8 the table is over that field and the modules use `TabPentK5` / `TabPentK8`
+(as in tools/gen_lean_tabq.py). Standard library only.
 """
 import os
 import sys
@@ -222,7 +223,7 @@ def emit_pent(D, name, outdir, after=None):
     files[f"Tab{name}Pent.lean"] = fin
     written = []
     for fn, lines in files.items():
-        txt = "\n".join(lines) + "\n"
+        txt = G.for_field("\n".join(lines) + "\n")
         with open(os.path.join(outdir, fn), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(txt)
         written.append((fn, txt.count("\n")))
@@ -235,6 +236,7 @@ def main():
     outdir = args[2] if len(args) > 2 else os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "LeanFS")
     after = next((a[len("--after="):] for a in sys.argv[1:] if a.startswith("--after=")), None)
+    G.field_arg(sys.argv[1:])
     try:
         D = G.build(path, pentagon_check=False)
     except G.Fail as e:

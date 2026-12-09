@@ -512,6 +512,124 @@ import LeanFS.TabC4hStarData
 import LeanFS.TabC4hStarRep
 import LeanFS.TabC6hStarData
 import LeanFS.TabC6hStarRep
+import LeanFS.TabCertK5
+import LeanFS.TabFaithK5
+import LeanFS.TabChiRowK5
+import LeanFS.TabSixRowK5
+import LeanFS.TabPentK5
+import LeanFS.TabCertK8
+import LeanFS.TabFaithK8
+import LeanFS.TabChiRowK8
+import LeanFS.TabSixRowK8
+import LeanFS.TabPentK8
+import LeanFS.TabD4dData
+import LeanFS.TabD4dRep
+import LeanFS.TabD4dSix0
+import LeanFS.TabD4dSix1
+import LeanFS.TabD4dSix2
+import LeanFS.TabD4dSix3
+import LeanFS.TabD4dSix4
+import LeanFS.TabD4dSix5
+import LeanFS.TabD4dSix6
+import LeanFS.TabD4dPentData
+import LeanFS.TabD4dPent0
+import LeanFS.TabD4dPent
+import LeanFS.TabC5vData
+import LeanFS.TabC5vRep
+import LeanFS.TabC5vSix0
+import LeanFS.TabC5vSix1
+import LeanFS.TabC5vSix2
+import LeanFS.TabC5vSix3
+import LeanFS.TabC5vPentData
+import LeanFS.TabC5vPent0
+import LeanFS.TabC5vPent
+import LeanFS.TabD5Data
+import LeanFS.TabD5Rep
+import LeanFS.TabD5Six0
+import LeanFS.TabD5Six1
+import LeanFS.TabD5Six2
+import LeanFS.TabD5Six3
+import LeanFS.TabD5PentData
+import LeanFS.TabD5Pent0
+import LeanFS.TabD5Pent
+import LeanFS.TabD5hData
+import LeanFS.TabD5hRep
+import LeanFS.TabD5hSix0
+import LeanFS.TabD5hSix1
+import LeanFS.TabD5hSix2
+import LeanFS.TabD5hSix3
+import LeanFS.TabD5hSix4
+import LeanFS.TabD5hSix5
+import LeanFS.TabD5hSix6
+import LeanFS.TabD5hSix7
+import LeanFS.TabD5hPentData
+import LeanFS.TabD5hPent0
+import LeanFS.TabD5hPent
+import LeanFS.TabC5vStarData
+import LeanFS.TabC5vStarRep
+import LeanFS.TabC5vStarSix0
+import LeanFS.TabC5vStarSix1
+import LeanFS.TabC5vStarSix2
+import LeanFS.TabC5vStarSix3
+import LeanFS.TabC5vStarSix4
+import LeanFS.TabC5vStarSix5
+import LeanFS.TabC5vStarSix6
+import LeanFS.TabC5vStarSix7
+import LeanFS.TabC5vStarPentData
+import LeanFS.TabC5vStarPent0
+import LeanFS.TabC5vStarPent
+import LeanFS.TabD5StarData
+import LeanFS.TabD5StarRep
+import LeanFS.TabD5StarSix0
+import LeanFS.TabD5StarSix1
+import LeanFS.TabD5StarSix2
+import LeanFS.TabD5StarSix3
+import LeanFS.TabD5StarSix4
+import LeanFS.TabD5StarSix5
+import LeanFS.TabD5StarSix6
+import LeanFS.TabD5StarSix7
+import LeanFS.TabD5StarPentData
+import LeanFS.TabD5StarPent0
+import LeanFS.TabD5StarPent
+import LeanFS.TabD5hStarData
+import LeanFS.TabD5hStarRep
+import LeanFS.TabD5hStarSix0
+import LeanFS.TabD5hStarSix1
+import LeanFS.TabD5hStarSix2
+import LeanFS.TabD5hStarSix3
+import LeanFS.TabD5hStarSix4
+import LeanFS.TabD5hStarSix5
+import LeanFS.TabD5hStarSix6
+import LeanFS.TabD5hStarSix7
+import LeanFS.TabD5hStarSix8
+import LeanFS.TabD5hStarSix9
+import LeanFS.TabD5hStarSix10
+import LeanFS.TabD5hStarSix11
+import LeanFS.TabD5hStarSix12
+import LeanFS.TabD5hStarPentData
+import LeanFS.TabD5hStarPent0
+import LeanFS.TabD5hStarPent1
+import LeanFS.TabD5hStarPent
+import LeanFS.TabD5dData
+import LeanFS.TabD5dRep
+import LeanFS.TabD5dStarData
+import LeanFS.TabD5dStarRep
+import LeanFS.TabD4dStarData
+import LeanFS.TabD4dStarRep
+import LeanFS.TabD4dStarSix0
+import LeanFS.TabD4dStarSix1
+import LeanFS.TabD4dStarSix2
+import LeanFS.TabD4dStarSix3
+import LeanFS.TabD4dStarSix4
+import LeanFS.TabD4dStarSix5
+import LeanFS.TabD4dStarSix6
+import LeanFS.TabD4dStarSix7
+import LeanFS.TabD4dStarSix8
+import LeanFS.TabD4dStarSix9
+import LeanFS.TabD4dStarSix10
+import LeanFS.TabD4dStarPentData
+import LeanFS.TabD4dStarPent0
+import LeanFS.TabD4dStarPent
 
 /-!
 # Kernel certificates of the coupling tables
@@ -529,8 +647,15 @@ inversion `Cᵢ`, `C₂ₕ`, `D₂ₕ`, `D₃d`, `D₄ₕ`, `D₆ₕ`, `S₆`, `
 and its couplings, which are the couplings of `G` (`Tab<G×Cᵢ>Data` defines them as those of `TabCertQ.<G>`, at the
 same scale; `tools/gen_lean_tabq.py --parity-of`); so their 6-Γ blocks and pentagon are those of `G`, on the same
 matrices. With these, the tables of all 32 crystallographic point groups and of their double groups are certified
-(64 tables). The icosahedral tables (`I`, `I_h`, `I*`, `I_h*`) and the linear ones are not certified by the kernel.
+(64 tables).
+
+Beyond them, the non-crystallographic molecular groups `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and their double groups (10 tables):
+`TabD4d*` over `ℤ[√2, √3, √5, i]`; `TabC5v*`, `TabD5*`, `TabD5h*`, their double groups and the products `TabD5d*`,
+`TabD5dStar*` over `ℤ[√2, √5, √(10 + 2√5), i]` (`TabCertK5`: `sin 72° = √(10 + 2√5)/4`); `TabD4dStar*` over
+`ℤ[√2, √(2 + √2), i]` (`TabCertK8`: `cos 22.5° = √(2 + √2)/2`). `TabCertK5`, `TabCertK8` and their `TabFaith`, `TabChiRow`,
+`TabSixRow`, `TabPent` are those of `ℤ[√2, √3, √5, i]` rewritten by `tools/gen_lean_field.py` for a tower whose level
+`√r` has its radicand `r` in the level below (`V.Ops.liftV`, `V.Model.succV`). The icosahedral tables (`I`, `I_h`, `I*`, `I_h*`) and the linear ones are not certified by the kernel.
 
 They are a library of their own, not imported by `LeanFS.lean` and not built by `lake build`: they take about
-three hours (the sum over the modules, built one at a time) and up to 7 GB for one module. Build them with `lake build LeanFSTables`; their axioms are printed by `checks/AxiomsTables.lean`.
+four hours (the sum over the modules, built one at a time) and up to 7 GB for one module. Build them with `lake build LeanFSTables`; their axioms are printed by `checks/AxiomsTables.lean`.
 -/

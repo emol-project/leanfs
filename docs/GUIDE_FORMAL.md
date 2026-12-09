@@ -42,11 +42,14 @@ library is Lean 4 on Mathlib, about 65,000 lines in 250 modules, no `sorry`.
    Sasaki's orbital-by-orbital recursion (`OrbStep: orb_step`, `HexprTower: tower_phys`).
 7. **Certificates of the tables** (the library `LeanFSTables`, not built by default). `TabCert`, `TabCertQ`:
    Boolean checks decided by the kernel (`decide +kernel`) and soundness lemmas carrying them to Mathlib matrices;
-   numbers in `ℤ[√2, √3, √5, i]` after a scale; irreps and couplings checked on generators and carried to the group
+   numbers in `ℤ[√2, √3, √5, i]` after a scale (`TabCertK5`, `TabCertK8`: the same over `ℤ[√2, √5, √(10 + 2√5), i]` and
+   `ℤ[√2, √(2 + √2), i]`, a level `√r` with `r` in the level below, `V.Model.succV`; written by `tools/gen_lean_field.py`
+   from `TabCertQ`, `TabFaith`, `TabChiRow`, `TabSixRow`, `TabPent`); irreps and couplings checked on generators and carried to the group
    by induction on words (`rep_of_gens`, `int_of_gens`); 6-Γ blocks as unitary recouplings (`SixZ`, unique by
    `SixZ.unique`), large blocks row by row (`TabSixRow: sixZ_of_rows`); the pentagon of each table
-   (`TabCertQ.<G>.pentagon`, through `TabPent` or the first-column form `TabCol`). 64 tables, all 32
-   crystallographic point groups and their double groups: the double groups `D₄*`, `T*`, `O*`, `T_d*`, `C₂ᵥ*`, `D₂*`, `C₃ᵥ*`, `D₃*`, `C₄ᵥ*`, `D₂d*`, `D₃ₕ*`, `C₆ᵥ*`, `D₆*`, `C₁*`, `C₂*`, `C_s*`, `C₃*`, `C₄*`, `C₆*`, `S₄*`, `C₃ₕ*`; the single groups `C₁`, `C₂`, `C_s`, `C₂ᵥ`, `D₂`, `C₃ᵥ`, `D₃`, `C₄ᵥ`, `D₄`, `D₂d`, `D₃ₕ`, `C₆ᵥ`, `D₆`, `T`, `T_d`, `O`, `C₃`, `C₄`, `C₆`, `S₄`, `C₃ₕ`; the products with inversion
+   (`TabCertQ.<G>.pentagon`, through `TabPent` or the first-column form `TabCol`). 74 tables: the
+   non-crystallographic `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and their double groups (`TabCertK5.<G>`, `TabCertQ.D4d`, `TabCertK8.D4dStar`), and
+   all 32 crystallographic point groups and their double groups: the double groups `D₄*`, `T*`, `O*`, `T_d*`, `C₂ᵥ*`, `D₂*`, `C₃ᵥ*`, `D₃*`, `C₄ᵥ*`, `D₂d*`, `D₃ₕ*`, `C₆ᵥ*`, `D₆*`, `C₁*`, `C₂*`, `C_s*`, `C₃*`, `C₄*`, `C₆*`, `S₄*`, `C₃ₕ*`; the single groups `C₁`, `C₂`, `C_s`, `C₂ᵥ`, `D₂`, `C₃ᵥ`, `D₃`, `C₄ᵥ`, `D₄`, `D₂d`, `D₃ₕ`, `C₆ᵥ`, `D₆`, `T`, `T_d`, `O`, `C₃`, `C₄`, `C₆`, `S₄`, `C₃ₕ`; the products with inversion
    `Cᵢ`, `C₂ₕ`, `D₂ₕ`, `D₃d`, `D₄ₕ`, `D₆ₕ`, `S₆`, `C₄ₕ`, `C₆ₕ`, `T_h`, `O_h` and `Cᵢ*`, `C₂ₕ*`, `D₂ₕ*`, `D₃d*`, `D₄ₕ*`, `D₆ₕ*`, `S₆*`, `C₄ₕ*`, `C₆ₕ*`, `T_h*`, `O_h*`, whose couplings are defined as those of `G`
    (`tools/gen_lean_tabq.py --parity-of`), so that their 6-Γ and pentagon are those of `G`. Groups without a faithful
    irrep are separated by two or three irreps (`TabFaith`); many irreps, by characters row by row (`TabChiRow`).
@@ -79,20 +82,20 @@ multiplicity are in `FormD`, `HoleD`, `GramMult`, `TwoBodyM` and the examples. A
 - **Lean.** No `sorry`, no `native_decide`, no `axiom` declarations. `checks/Axioms.lean` prints the axioms of the
   main theorems: `propext`, `Classical.choice`, `Quot.sound` or a subset. `checks/AxiomsTables.lean` does the same for
   `LeanFSTables` (standard axioms only).
-- **Python.** 72 scripts in `checks/` (standard library only) compare the theorems with independent
-  computations (Slater determinants, second quantization, exact rationals) and with published tables; 60 of them
+- **Python.** 73 scripts in `checks/` (standard library only) compare the theorems with independent
+  computations (Slater determinants, second quantization, exact rationals) and with published tables; 61 of them
   also run a control, a value changed on purpose that must fail. List and results: [CHECKS.md](CHECKS.md).
 - **What rests on reading.** That the Lean definitions say what the documentation says; see "Use of AI" in the
   README. The modules of Section 3 are the place to check this.
 
 Build: `lake build`, `lake env lean checks/Axioms.lean`, `sh checks/run_all.sh`; the certificates:
-`lake build LeanFSTables` (about three hours as the sum over the modules, up to 7 GB for one module). See the README.
+`lake build LeanFSTables` (about four hours as the sum over the modules, up to 7 GB for one module). See the README.
 
 ## 5. Not yet done
 
 - `⟨l‖Cᵏ‖l'⟩` (spherical harmonics) is an input, not derived: its closed form `(-1)ˡ √((2l+1)(2l'+1)) (l k l'; 0 0 0)` is standard, and the molecular double groups have no spherical harmonics; with it, `spin_orbit` gives `⟨j‖Cᵏ‖j'⟩`.
-- The tables of `tables/lf/` for the 32 crystallographic point groups and their double groups (irreps,
-  couplings, every 6-Γ block; 64 tables) are checked by the Lean kernel in `LeanFSTables`; those of the icosahedral
+- The tables of `tables/lf/` for the 32 crystallographic point groups and their double groups and for
+  `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and theirs (irreps, couplings, every 6-Γ block; 74 tables) are checked by the Lean kernel in `LeanFSTables`; those of the icosahedral
   groups (`I`, `I_h`, `I*`, `I_h*`) and the linear ones are checked in Python only (`tools/lftab.py`, the pentagon
   included; the `I*` table is also rebuilt exactly, `check_exact_istar.py`, but its numbers are too slow for the
   kernel); for all the kernel-certified tables the pentagon is proved
