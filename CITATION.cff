@@ -12,7 +12,7 @@ authors:
     affiliation: "Independent Researcher, Sapporo, Hokkaido, Japan"
     orcid: "https://orcid.org/0009-0005-5486-0350"
 license: Apache-2.0
-version: "1.6.0"
+version: "1.6.1"
 date-released: "2026-12-09"
 doi: "10.5281/zenodo.24706827"
 identifiers:
@@ -43,6 +43,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24915006"
     description: "Version 1.5.0"
+  - type: doi
+    value: "10.5281/zenodo.24991935"
+    description: "Version 1.6.0"
 repository-code: "https://github.com/emol-project/leanfs"
 keywords:
   - Lean 4

@@ -1,0 +1,155 @@
+# LeanFS for atomic and molecular physicists and quantum chemists
+
+This guide is written in the language of spectroscopy and electronic-structure codes. **You do not need Lean** to
+use what is described in the first two sections: the tables are JSON files, and the reader is one Python file
+(standard library only). Back to the [README](../README.md); the formal side is in
+[GUIDE_FORMAL.md](GUIDE_FORMAL.md).
+
+## 1. What you can use right away: the tables of `tables/lf/`
+
+One JSON format (`leanfs-table/1`) for all groups and shells, so that a program reads the coupling coefficients of
+any group the same way. Full description: [`tables/README.md`](../tables/README.md).
+
+| Kind | Files | Contents |
+|---|---|---|
+| Point groups and linear groups (spatial orbitals, LS coupling) | `C1` … `D6h`, `T`, `Th`, `Td`, `O`, `Oh`, `I`, `Ih`, `Cinfv`, `Dinfh` | unitary irreps (bases from the real spherical harmonics), coupling coefficients, 6-Γ (recoupling) blocks, subduction of the real harmonics `l ≤ 4` (atomic `s p d f g` orbitals → symmetry orbitals) |
+| Double groups (spin-orbitals) | `<G>_double.json` for `C∞v C2v D2 C3v D3 D3h C4v D4 D2d C6v D6 T Td O I` and their products with inversion | single- and double-valued irreps, couplings in real form commuting with time reversal (so the 6-Γ are real), subduction of the spinors `\|j m⟩`, `j ≤ 7/2` |
+| Molecular shells with spin | `shell_<G>_<irrep>.json`, e.g. `π`, `δ`, `φ` of `C∞v`; `e`, `t₂` of `T_d`, `O`; `t₁`, `t₂`, `g`, `h` of `I` | cfp (reduced elements of `a⁺`) of `γⁿ`, `n = 0 … 2 dim γ`, states labelled by seniority, spin, irrep |
+| Spinor shells | `spinorshell_<G>_<irrep>.json`, e.g. `E1/2`, `G3/2`, `E5/2` of `O*`; `E1/2`, `E3/2` of the linear and axial groups | cfp of `γⁿ` for a spinor irrep of a double group, real form under time reversal |
+| One-electron operators in a shell | `optensor_<G>_<irrep>.json` | reduced elements of the unit double tensors `W^(κ k)`: `k = 0` crystal or ligand field, `k = 1` spin–orbit |
+
+Every value is stored as a float and, where it is one, as an exact signed square (`"value_ssq": "-3/2"` means
+`−√(3/2)`).
+
+### A worked example
+
+The script [`checks/check_example.py`](../checks/check_example.py) does the following; it is part of the checks, so
+it is known to run. In short:
+
+```python
+import json, sys
+sys.path.insert(0, "tools")
+import lftab                                   # the reader, standard library only
+
+o = lftab.load("tables/lf/O_double.json")      # the double group O*
+B = o["_cg"][("T1", "E1/2", "G3/2")][0]        # p orbitals with spin: T1 x E1/2 -> G3/2, a 6 x 4 isometry
+six = [s for s in o["six"] if s["abcd"] == ["G3/2"] * 4][0]   # 6-Gamma block of four G3/2 (11 x 11, real, orthogonal)
+
+sh = json.load(open("tables/lf/shell_O_T2.json", encoding="utf-8"))   # the t2 shell (xz, yz, xy) with spin
+for c in sh["cfp"]:
+    if c["n"] == 3:
+        print(c["child"], "<-", c["parent"], c["value"], c["value_ssq"])
+```
+
+The states of `t₂³` come out as `[v, 2S, Γ, τ]` = `[1, 1, T2]`, `[3, 1, T1]`, `[3, 1, E]`, `[3, 3, A2]`, that is
+`²T₂`, `²T₁`, `²E`, `⁴A₂`, and `check_example.py` prints, for example,
+
+```
+cfp  [3, 3, 'A2', 0]  <- [2, 2, 'T1', 0]   R = +1.732051  (signed square 3)
+cfp  [3, 1, 'E', 0]   <- [2, 0, 'T2', 0]   R = +1.224745  (signed square 3/2)
+cfp  [3, 1, 'E', 0]   <- [2, 2, 'T1', 0]   R = -1.224745  (signed square -3/2)
+```
+
+with `Σ R² = n` over the parents of every state. The reduced element of the spin–orbit tensor `W^(T1 1)` in `t₂¹`
+is `−√(3/2)`. The precise meaning of `R` (which Clebsch–Gordan coefficient of the spin and which coupling of the
+group multiply it) is in each file's `"convention"` and in `tables/README.md`.
+
+`python tools/lftab.py info tables/lf/O.json` prints a summary of a table; `python tools/lftab.py verify
+tables/lf/*.json` re-checks all of them.
+
+## 2. Why you can rely on the numbers
+
+Three independent layers, in increasing strength:
+
+1. **Every table is verified by `tools/lftab.py verify`** (`checks/check_lftab.py`, `check_shells.py`,
+   `check_spinor_shells.py`, `check_optensor.py`): irreps are unitary homomorphisms with the right characters and
+   Frobenius–Schur indicators, couplings are isometric intertwiners in the number the characters require, the
+   stored 6-Γ equal the recomputed ones and are unitary, cfp are normalized, and tables written by different code
+   agree in gauge-invariant quantities. The `d`-like shell `h` of `I` agrees with the atomic `dⁿ` cfp in gauge-invariant sums.
+2. **Thirteen double-group tables are certified by the Lean kernel**: `D₄*`, `T*`, `O*`, `T_d*`, `C₂ᵥ*`, `D₂*`,
+   `C₃ᵥ*`, `D₃*`, `C₄ᵥ*`, `D₂d*`, `D₃ₕ*`, `C₆ᵥ*`, `D₆*`. For these, every irrep, every coupling and every 6-Γ
+   block of the JSON file is checked exactly (numbers in `ℤ[√2, √3, √5, i]`), and the 6-Γ satisfy the pentagon
+   (Biedenharn–Elliott) identity. `I*` and `C∞v*`, the single groups, the shells and the operator tables are checked
+   in Python only (layer 1; `I*` is in addition rebuilt in exact arithmetic).
+3. **The formulas the tables are used in are proved for every phase convention** (Section 4): that cfp give the
+   matrix elements of one- and two-body operators, the particle–hole relation, seniority, the 6j/9j recouplings.
+
+What this does *not* say: that a table agrees entry by entry with a particular book. Phase and multiplicity
+conventions differ between books; Section 3 says how.
+
+## 3. The tables against the literature
+
+Conventions differ, so the comparisons are made either in the same convention or through gauge-invariant
+quantities (for example the norm of each 6-Γ block, which does not change under any unitary change of the
+couplings; this invariance is itself proved, `RacahGauge.sixj_block_invariant`). Details and numbers in
+[CHECKS.md](CHECKS.md).
+
+| Source | What is compared | Result |
+|---|---|---|
+| Condon–Shortley; Racah's formula | SU(2) couplings, 3j, 6j | the same, phases fixed |
+| Edmonds | 3j (3.7.3), 9j (6.4.3), reduced elements, spin–orbit (7.1.8) | the same |
+| Koster, Dimmock, Wheeler, Statz (1963), Table 83 | `O*` multiplicity separation of `Γ₄ ⊗ Γ₈`, `Γ₅ ⊗ Γ₈` | the same as LeanFS's (Griffith's is the same) |
+| Damhus, Harnung, Schäffer (DHS) V | `O*` multiplicity separation | the same for `U T₁ U`; for `U T₂ U` DHS use the symmetric/antisymmetric lines, rotated from ours by `tan θ = 2` (the angle is an SU(2) 6j) |
+| Butler (1981) | 6-Γ of `O*`, `I*`, `D_n*` (`n ≤ 6`), `T*` | 0 mismatches in the gauge invariants (1,509 symbols); one misprint found (p. 441); Butler's `U T₁ U` separation is rotated from ours by `tan θ = 2` |
+| Piepho, Schatz (1983) | cfp of `(u′)³` and the 3jm of `U′ U′ T₂` | 0 mismatches |
+| Racah | the `f` shell: `SO(7) ⊃ G₂` labels `W`, `U`, the operators `e₁, e₂, e₃` | the same (numerically; `W` of `f²`, `f³` also in Lean) |
+| Sasaki's recursion (CSFs orbital by orbital) | reduced elements of operators on CSFs, up to 4 orbitals | the same |
+
+A practical consequence of the `tan θ = 2` rows: with the LeanFS (= Koster = Griffith) separation, the spin–orbit
+block of the two `U` states within `⁴T₁` and `⁴T₂` is diagonal; with the DHS separation of `⁴T₂` and Butler's of
+`⁴T₁` it is not (as DHS state).
+
+## 4. Conventions that matter when you use the numbers
+
+- **Cfp order**: the new electron stands first and is coupled first, `(j, J₀) → J`. Tables with the parent first
+  differ by `(−1)^(j+J₀−J)`; with the new electron last by a further `(−1)^k`.
+- **Coulomb**: in the Lean theorems a two-body operator is a sum over *ordered* pairs, so the radial numbers `Rₐ`
+  there are **half** the Slater integrals.
+- **Time reversal**: `T|j m⟩ = (−1)^(j−m)|j −m⟩`. In the double-group tables the couplings among irreps with a time
+  reversal are in real form, so all their 6-Γ are real.
+- **Bases**: irreps of the single groups from real spherical harmonics in the order `m = 0, 1, −1, 2, −2, …`
+  (`p`: `z, x, y`); for example in `O`, `T1 = (z, x, y)`, `E = (z², x² − y²)`, `T2 = (xz, yz, xy)`. Spinor irreps
+  from `|j m⟩`; the first spinor irrep `E1/2` is `|½ ½⟩, |½ −½⟩` itself.
+- **Linear molecules**: the basis of `E_m` is `|j j⟩, |j −j⟩` (`j = m/2`), as DHS's choice (i).
+- **Spin-adapted vs double group**: the couplings `Γ ⊗ E1/2 → Γ′` of a double-group table convert the spin-adapted
+  convention (spatial irrep × spin ½, the `shell_*` files) into the double-group one (spin-orbitals); the two give
+  the same matrices up to this change.
+
+More conventions, as they enter the Lean statements: [MODULE_MAP.md](MODULE_MAP.md#conventions-to-keep-in-mind-when-reading-the-statements).
+
+## 5. What is proved, in the language of physics
+
+The Lean library proves the algebra of configuration state functions **for every phase convention at once**: a
+convention is any complete choice of coupling coefficients, two conventions differ by a gauge (a unitary change on
+each multiplicity space), and the matrix elements built from the coefficients of a convention are those of the
+reference operator (Slater determinants, second quantization) transformed by that gauge. Time reversal is included
+throughout (Kramers degeneracy, real, complex and quaternionic irreps). The table translates; the Lean names lead
+to the statements ([MODULE_MAP.md](MODULE_MAP.md) has the full list).
+
+| In physics | In LeanFS (module: theorem) |
+|---|---|
+| a phase convention (Condon–Shortley, Butler, …); changing it | a choice of couplings `Corep.Decomp`; any two differ by a gauge: `Corep: any_convention`, `Covariance: rmat_covariant` |
+| real, complex, quaternionic irreps; time reversal; Kramers pairs | corepresentations with antilinear elements, endomorphism algebra `D ∈ {ℝ, ℂ, ℍ}`: `Corep`, `Frobenius`, `Kramers` |
+| one- and two-body operators from cfp | `Electrons: oneBody_any, twoBody_any` (any convention) |
+| normalization of cfp; particle–hole relation of cfp | `Gram: cfp_normalized`; `Shell: cfp_hole`; `jⁿ`, `lⁿ`, `d⁴/d⁶`: `HoleJ: jn_normalized`, `Vacuum: ln_normalized`, `HoleNorm: d4_d6_normalized` |
+| seniority, quasi-spin, orthonormal seniority-adapted states | `Seniority`, `QuasiSpin*`, `ShellON: exists_senConv_on`; the quasi-spin group as Howe duality: `HoweLef: howeEquiv`, `HoweComm: qs_commutant` |
+| Racah coefficients, 6j, Racah's single sum | `SixJClosed: xL_sixj`, `Whipple: xL_racah` |
+| Coulomb interaction in `jⁿ` and between two shells, physically normalized CSFs | `CoulombShell: coulomb_shell_sixj`, `PhysNorm: coulomb_two_shell_physical` |
+| spin–orbit, Edmonds (7.1.8) | `SpinOrbit: spin_orbit` |
+| 9j; building CSFs orbital by orbital (Sasaki) | `NineSU2: nine_sixj`, `NineStd: ninej_eq_std`, `OrbStep: orb_step`, `HexprTower: tower_phys` |
+| point and double groups: 6-Γ and 9-Γ with multiplicity, groups with inversion | `MSysOI: msysO, msysI` (they exist and obey the general theorems), `ParNine` (`G × Cᵢ` has the 6-Γ of `G`), the certified tables `TabCertQ.<G>.pentagon` |
+| the `f` shell: Racah's `SO(7) ⊃ G₂ ⊃ SO(3)` | `G2Phi` (`G₂` = stabilizer of a 3-form), `W` of `f²`, `f³` irreducible: e.g. `So210: W210_irr` |
+
+## 6. What is not (yet) there
+
+- `⟨l‖Cᵏ‖l′⟩` is an input, not derived (its closed form is standard).
+- `I*` and `C∞v*` tables: Python checks only (Section 2).
+- The number of Coulomb parameters in `G′ⁿ`, `I′ⁿ` of `I*` is checked numerically only (for `Uⁿ` of `O*` the count 3
+  is proved).
+- States not fixed by seniority (`j ≥ 9/2`, the `f` shell beyond `f³`): Lean treats them as multiplicity labels of
+  any convention; Racah's `W` of `f⁴` and beyond and his `τ` are not built in Lean.
+- The theorems on cfp, CSFs and Coulomb in a shell (from `Shell` on) are for couplings without multiplicity; with
+  multiplicity (as in `O*`, `I*`) the general results and the examples cover normalization, orthonormal conventions
+  and two-body operators in one shell.
+
+The complete list, with Lean names: [GUIDE_FORMAL.md](GUIDE_FORMAL.md#5-not-yet-done).
