@@ -979,3 +979,9 @@ import LeanFS
 #print axioms OStar.msysO
 #print axioms IStar.ex_coup
 #print axioms IStar.msysI
+#print axioms PentMat.pentagon
+#print axioms TabPent.Tab.pentagon
+#print axioms TabCol.isSix_of
+#print axioms TabCol.TabC.isSix
+#print axioms TabCol.TabC.pentagon
+#print axioms TabCertQ.sixZ_of_rows

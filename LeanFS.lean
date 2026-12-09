@@ -222,6 +222,10 @@ import LeanFS.CatCor
 import LeanFS.CatMon
 import LeanFS.CatSemi
 import LeanFS.CatSixJ
+import LeanFS.PentMat
+import LeanFS.TabPent
+import LeanFS.TabCol
+import LeanFS.TabSixRow
 import LeanFS.CatOuter
 import LeanFS.CatHowe
 import LeanFS.HoweDarboux

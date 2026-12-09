@@ -1,4 +1,5 @@
 import LeanFS.TabOStarSix6e
+import LeanFS.TabSixRow
 
 /-!
 # Kernel certificates for the table `O_double.json`: 6-Γ blocks `(G3/2 b c d)` (stage B2, generated)
@@ -13,10 +14,37 @@ namespace TabCertQ.OStar
 
 open TabCertQ
 
+/-- The trees and the block of `six_6_6_6_6`, checked row by row (`TabCertQ.sixZ_of_rows`). -/
+def six_6_6_6_6_L : Fin 11 → MV 64 4 := ![ltW c6_6_0 c0_6_6, ltW c6_6_1_0 c1_6_6_0, ltW c6_6_1_0 c1_6_6_1, ltW c6_6_1_1 c1_6_6_0, ltW c6_6_1_1 c1_6_6_1, ltW c6_6_2 c2_6_6, ltW c6_6_3_0 c3_6_6_0, ltW c6_6_3_0 c3_6_6_1, ltW c6_6_3_1 c3_6_6_0, ltW c6_6_3_1 c3_6_6_1, ltW c6_6_4 c4_6_6]
+
+def six_6_6_6_6_R : Fin 11 → MV 64 4 := ![rtW c6_6_0 c6_0_6, rtW c6_6_1_0 c6_1_6_0, rtW c6_6_1_0 c6_1_6_1, rtW c6_6_1_1 c6_1_6_0, rtW c6_6_1_1 c6_1_6_1, rtW c6_6_2 c6_2_6, rtW c6_6_3_0 c6_3_6_0, rtW c6_6_3_0 c6_3_6_1, rtW c6_6_3_1 c6_3_6_0, rtW c6_6_3_1 c6_3_6_1, rtW c6_6_4 c6_4_6]
+
+def six_6_6_6_6_F : MV 11 11 := ![![t 0 (-300), t 2 (-300), V.z, V.z, t 2 300, t 1 (-300), t 6 60, t 6 (-120), t 6 120, t 6 60, t 0 300], ![t 2 300, t 0 525, t 0 225, t 0 (-225), t 0 675, t 3 150, t 4 90, t 4 (-180), V.z, V.z, V.z], ![V.z, t 0 225, t 0 225, t 0 (-225), t 0 (-225), t 3 (-150), t 4 270, t 4 60, V.z, t 4 (-300), t 2 300], ![V.z, t 0 (-225), t 0 (-225), t 0 225, t 0 225, t 3 150, t 4 210, t 4 180, t 4 240, t 4 (-180), t 2 (-300)], ![t 2 (-300), t 0 675, t 0 (-225), t 0 225, t 0 525, t 3 (-150), t 4 (-90), t 4 180, V.z, V.z, V.z], ![t 1 (-300), t 3 (-150), t 3 150, t 3 (-150), t 3 150, V.z, V.z, V.z, t 7 (-120), t 7 (-60), t 1 (-300)], ![t 6 (-60), t 4 90, t 4 270, t 4 210, t 4 (-90), V.z, t 0 600, V.z, t 0 (-120), t 0 540, t 6 (-60)], ![t 6 120, t 4 (-180), t 4 60, t 4 180, t 4 180, V.z, V.z, t 0 600, t 0 (-360), t 0 120, t 6 120], ![t 6 120, V.z, V.z, t 4 (-240), V.z, t 7 (-120), t 0 120, t 0 360, t 0 120, t 0 360, t 6 (-120)], ![t 6 60, V.z, t 4 300, t 4 180, V.z, t 7 (-60), t 0 (-540), t 0 (-120), t 0 360, t 0 (-420), t 6 (-60)], ![t 0 (-300), V.z, t 2 300, t 2 (-300), V.z, t 1 300, t 6 (-60), t 6 120, t 6 120, t 6 60, t 0 300]]
+
+theorem six_6_6_6_6_u : unitCheck 1200 six_6_6_6_6_F = true := by decide +kernel
+
+theorem six_6_6_6_6_r0 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨0, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r1 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨1, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r2 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨2, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r3 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨3, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r4 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨4, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r5 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨5, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r6 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨6, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r7 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨7, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r8 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨8, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r9 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨9, by decide⟩ = true := by decide +kernel
+theorem six_6_6_6_6_r10 : sixRow 1200 six_6_6_6_6_L six_6_6_6_6_R six_6_6_6_6_F ⟨10, by decide⟩ = true := by decide +kernel
+
 theorem six_6_6_6_6 : SixZ (N := 64) (d := 4) 1200
     (fun i => Mof (![ltW c6_6_0 c0_6_6, ltW c6_6_1_0 c1_6_6_0, ltW c6_6_1_0 c1_6_6_1, ltW c6_6_1_1 c1_6_6_0, ltW c6_6_1_1 c1_6_6_1, ltW c6_6_2 c2_6_6, ltW c6_6_3_0 c3_6_6_0, ltW c6_6_3_0 c3_6_6_1, ltW c6_6_3_1 c3_6_6_0, ltW c6_6_3_1 c3_6_6_1, ltW c6_6_4 c4_6_6] i))
     (fun i => Mof (![rtW c6_6_0 c6_0_6, rtW c6_6_1_0 c6_1_6_0, rtW c6_6_1_0 c6_1_6_1, rtW c6_6_1_1 c6_1_6_0, rtW c6_6_1_1 c6_1_6_1, rtW c6_6_2 c6_2_6, rtW c6_6_3_0 c6_3_6_0, rtW c6_6_3_0 c6_3_6_1, rtW c6_6_3_1 c6_3_6_0, rtW c6_6_3_1 c6_3_6_1, rtW c6_6_4 c6_4_6] i))
-    (Mof (![![t 0 (-300), t 2 (-300), V.z, V.z, t 2 300, t 1 (-300), t 6 60, t 6 (-120), t 6 120, t 6 60, t 0 300], ![t 2 300, t 0 525, t 0 225, t 0 (-225), t 0 675, t 3 150, t 4 90, t 4 (-180), V.z, V.z, V.z], ![V.z, t 0 225, t 0 225, t 0 (-225), t 0 (-225), t 3 (-150), t 4 270, t 4 60, V.z, t 4 (-300), t 2 300], ![V.z, t 0 (-225), t 0 (-225), t 0 225, t 0 225, t 3 150, t 4 210, t 4 180, t 4 240, t 4 (-180), t 2 (-300)], ![t 2 (-300), t 0 675, t 0 (-225), t 0 225, t 0 525, t 3 (-150), t 4 (-90), t 4 180, V.z, V.z, V.z], ![t 1 (-300), t 3 (-150), t 3 150, t 3 (-150), t 3 150, V.z, V.z, V.z, t 7 (-120), t 7 (-60), t 1 (-300)], ![t 6 (-60), t 4 90, t 4 270, t 4 210, t 4 (-90), V.z, t 0 600, V.z, t 0 (-120), t 0 540, t 6 (-60)], ![t 6 120, t 4 (-180), t 4 60, t 4 180, t 4 180, V.z, V.z, t 0 600, t 0 (-360), t 0 120, t 6 120], ![t 6 120, V.z, V.z, t 4 (-240), V.z, t 7 (-120), t 0 120, t 0 360, t 0 120, t 0 360, t 6 (-120)], ![t 6 60, V.z, t 4 300, t 4 180, V.z, t 7 (-60), t 0 (-540), t 0 (-120), t 0 360, t 0 (-420), t 6 (-60)], ![t 0 (-300), V.z, t 2 300, t 2 (-300), V.z, t 1 300, t 6 (-60), t 6 120, t 6 120, t 6 60, t 0 300]] : MV 11 11)) := sixZ_of_check (by decide +kernel)
+    (Mof (![![t 0 (-300), t 2 (-300), V.z, V.z, t 2 300, t 1 (-300), t 6 60, t 6 (-120), t 6 120, t 6 60, t 0 300], ![t 2 300, t 0 525, t 0 225, t 0 (-225), t 0 675, t 3 150, t 4 90, t 4 (-180), V.z, V.z, V.z], ![V.z, t 0 225, t 0 225, t 0 (-225), t 0 (-225), t 3 (-150), t 4 270, t 4 60, V.z, t 4 (-300), t 2 300], ![V.z, t 0 (-225), t 0 (-225), t 0 225, t 0 225, t 3 150, t 4 210, t 4 180, t 4 240, t 4 (-180), t 2 (-300)], ![t 2 (-300), t 0 675, t 0 (-225), t 0 225, t 0 525, t 3 (-150), t 4 (-90), t 4 180, V.z, V.z, V.z], ![t 1 (-300), t 3 (-150), t 3 150, t 3 (-150), t 3 150, V.z, V.z, V.z, t 7 (-120), t 7 (-60), t 1 (-300)], ![t 6 (-60), t 4 90, t 4 270, t 4 210, t 4 (-90), V.z, t 0 600, V.z, t 0 (-120), t 0 540, t 6 (-60)], ![t 6 120, t 4 (-180), t 4 60, t 4 180, t 4 180, V.z, V.z, t 0 600, t 0 (-360), t 0 120, t 6 120], ![t 6 120, V.z, V.z, t 4 (-240), V.z, t 7 (-120), t 0 120, t 0 360, t 0 120, t 0 360, t 6 (-120)], ![t 6 60, V.z, t 4 300, t 4 180, V.z, t 7 (-60), t 0 (-540), t 0 (-120), t 0 360, t 0 (-420), t 6 (-60)], ![t 0 (-300), V.z, t 2 300, t 2 (-300), V.z, t 1 300, t 6 (-60), t 6 120, t 6 120, t 6 60, t 0 300]] : MV 11 11)) :=
+  sixZ_of_rows (L := six_6_6_6_6_L) (R := six_6_6_6_6_R) (F := six_6_6_6_6_F) six_6_6_6_6_u fun i => by
+    obtain ⟨i, hi⟩ := i
+    change i < 11 at hi
+    interval_cases i
+    exacts [six_6_6_6_6_r0, six_6_6_6_6_r1, six_6_6_6_6_r2, six_6_6_6_6_r3, six_6_6_6_6_r4, six_6_6_6_6_r5,
+      six_6_6_6_6_r6, six_6_6_6_6_r7, six_6_6_6_6_r8, six_6_6_6_6_r9, six_6_6_6_6_r10]
 theorem six_6_6_6_7 : SixZ (N := 64) (d := 2) 1200
     (fun i => Mof (![ltW c6_6_1_0 c1_6_7, ltW c6_6_1_1 c1_6_7, ltW c6_6_2 c2_6_7, ltW c6_6_3_0 c3_6_7, ltW c6_6_3_1 c3_6_7] i))
     (fun i => Mof (![rtW c6_6_1_0 c6_1_7, rtW c6_6_1_1 c6_1_7, rtW c6_6_2 c6_2_7, rtW c6_6_3_0 c6_3_7, rtW c6_6_3_1 c6_3_7] i))
