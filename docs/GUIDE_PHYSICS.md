@@ -78,7 +78,10 @@ Three independent layers, in increasing strength:
    with their couplings in unnormalized form (their norms `√ν`, such as `√(4/3)`, `√(43/32)`, `√(2 + 2√5/3)`, leave every field used here): the kernel checks the couplings `c0` (intertwining), their partners `c0/ν` (orthogonal), the recouplings of the unnormalized trees and the pentagon; that the table is `c0/√ν`, `F0/√(λμ)` is checked in Python (`tools/exact_double.py`). For the linear groups `C∞v`, `D∞h` and their double groups the JSON
    files list the matrices of a finite group that stands for them (`C₂₅ᵥ`), but the certificates are about the
    linear groups themselves: the irreps and couplings for every angle of rotation, the 6-Γ blocks of the file
-   (`Λ ≤ 4`, `Ω ≤ 7/2`), and the pentagon for all labels whose blocks are in the file. For the cfp of 40 of the 43
+   (`Λ ≤ 4`, `Ω ≤ 7/2`), and the pentagon for all labels whose blocks are in the file. The groups `D₈`, `C₈ᵥ`, `D₈ₕ`
+   (uranocene), `D₆d`, `C₅`, `C₅ₕ`, `S₈` and their double groups (14 tables) are certified in the basis of the weights
+   (the projections on the axis): the kernel checks the couplings, the 6-Γ and the pentagon exactly, for irreps defined
+   for every `n`; that the matrices of the file are these irreps is compared in Python (1e-9). For the cfp of 40 of the 43
    shells the kernel checks that the matrices of `a⁺` made from the cfp, the couplings and the spin satisfy the
    anticommutation relations; then they are the matrix elements between orthonormal states of the Fock space
    (`CfpCar`, `TabShell.<shell>.main`). That these states have the irrep and seniority of their labels is

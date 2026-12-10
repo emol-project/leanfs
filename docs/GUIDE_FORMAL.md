@@ -82,14 +82,14 @@ multiplicity are in `FormD`, `HoleD`, `GramMult`, `TwoBodyM` and the examples. A
 - **Lean.** No `sorry`, no `native_decide`, no `axiom` declarations. `checks/Axioms.lean` prints the axioms of the
   main theorems: `propext`, `Classical.choice`, `Quot.sound` or a subset. `checks/AxiomsTables.lean` does the same for
   `LeanFSTables` (standard axioms only).
-- **Python.** 78 scripts in `checks/` (standard library only) compare the theorems with independent
-  computations (Slater determinants, second quantization, exact rationals) and with published tables; 65 of them
+- **Python.** 79 scripts in `checks/` (standard library only) compare the theorems with independent
+  computations (Slater determinants, second quantization, exact rationals) and with published tables; 66 of them
   also run a control, a value changed on purpose that must fail. List and results: [CHECKS.md](CHECKS.md).
 - **What rests on reading.** That the Lean definitions say what the documentation says; see "Use of AI" in the
   README. The modules of Section 3 are the place to check this.
 
 Build: `lake build`, `lake env lean checks/Axioms.lean`, `sh checks/run_all.sh`; the certificates:
-`lake build LeanFSTables` (about eight hours as the sum over the modules, up to 9 GB for one module). See the README.
+`lake build LeanFSTables` (about ten hours as the sum over the modules, up to 9 GB for one module). See the README.
 
 ## 5. Not yet done
 
@@ -103,7 +103,14 @@ Build: `lake build`, `lake env lean checks/Axioms.lean`, `sh checks/run_all.sh`;
   products with the inversion (`TabLin.Cpl.par`; no modules of their own); their 6-Γ stop at `Λ = 4`, `Ω = 7/2`, and
   their pentagon is restricted to the labels and trees whose blocks are listed (`TabPent.PentIn`, from
   `PentMat.pentagonAt`). For all the other kernel-certified tables the pentagon is proved for all labels
-  (`TabCertQ.OStar.pentagon` and the others, from `PentMat.pentagon`). The cfp of 40 of the 43 shells (`shell_*`, `spinorshell_*`) are certified through the anticommutation relations: `CfpCar.orthonormal`, `CfpCar.matrix_element` (matrices that satisfy them are the matrix elements of the creation operators between orthonormal states, in any Fock space; `CfpCar.fock` is the concrete one), checked by the kernel in `TabSh*` and concluded in `TabShell.<shell>.main`. Not in Lean: that these states transform as their labels `(S, Γ)` (the general theorem is `CfpCar.covariant`; its hypothesis is checked in Python for some elements of the groups) and their seniority. The shells `G`, `H` of `I` and `I5/2` of `I*` (norms outside the field) and the operator tables are checked in Python only. The 6-Γ of `O*` and `I*` in `tables/*_mult.json` exist only as
+  (`TabCertQ.OStar.pentagon` and the others, from `PentMat.pentagon`). The groups `D₈`, `C₈ᵥ`, `D₆d` and their double
+  groups are certified in the weight basis, for the group `QuaternionGroup n` of Mathlib (the dihedral double group of
+  order `4 n`, any `n`): an irrep is its weights modulo `2 n`, the matrix of one perpendicular rotation `x` and the weight
+  basis (`TabDih.irrOK`; `TabDih.rep_mul`, `rep_unitary`, `rep_schur_eq`, `rep_schur_ne`), a coupling is right if the
+  weights add up modulo `2 n` and it commutes with `x` (`TabDih.cpl_of`); so `cos (π/n)` never enters, and the numbers
+  stay in `ℤ[√2, i]`. `D₈ₕ`, `D₈ₕ*` are products with the inversion (`TabDih.Cpl.par`; no modules of their own). The
+  cyclic `C₅`, `C₅ₕ`, `S₈` and their double groups: `TabCyc.cert`, from `AbelPG`. That the matrices of the JSON files are
+  these irreps is compared in Python (1e-9). The cfp of 40 of the 43 shells (`shell_*`, `spinorshell_*`) are certified through the anticommutation relations: `CfpCar.orthonormal`, `CfpCar.matrix_element` (matrices that satisfy them are the matrix elements of the creation operators between orthonormal states, in any Fock space; `CfpCar.fock` is the concrete one), checked by the kernel in `TabSh*` and concluded in `TabShell.<shell>.main`. Not in Lean: that these states transform as their labels `(S, Γ)` (the general theorem is `CfpCar.covariant`; its hypothesis is checked in Python for some elements of the groups) and their seniority. The shells `G`, `H` of `I` and `I5/2` of `I*` (norms outside the field) and the operator tables are checked in Python only. The 6-Γ of `O*` and `I*` in `tables/*_mult.json` exist only as
   numerical tables in one gauge (`tables/*_mult.json`); they agree with Butler's tables in the gauge-invariant block norms (`check_butler_ostar.py`, `check_butler_istar.py`; that these are invariant is proved: for unitary changes of all the couplings each block of the 6j keeps its norm and the spectrum of `B Bᴴ`, `RacahGauge.sixj_block_invariant` in `SixJBlock`), not entry by entry (the phases and multiplicity separations differ),
   and their values are not computed in Lean (`O*`, `I*` are systems of couplings, `OStar.msysO`, `IStar.msysI`, so the 6-Γ exist and obey the general theorems, but with labels chosen by existence); the 6-Γ of `D_n*` (`n ≤ 6`) and `T*` agree with Butler's in the same invariants (`check_butler_dt.py`); the 9-Γ are compared with no published table (Butler gives none).
 - The number of parameters of the Coulomb interaction in `G′ⁿ`, `I′ⁿ` (2, 5) is checked numerically only (`check_coulomb_mult.py`); for `Uⁿ` of `O*` the count 3 is proved (`OStar.coulomb_three`, `OStar.gO_indep`), but `⋀² G′ = A + H` and `⋀² I′ = A + G + 2H` are not built in Lean.

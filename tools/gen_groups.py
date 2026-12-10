@@ -612,11 +612,19 @@ SINGLE = {
     "D5": ([rot(Z, 5), rot(X, 2)], 10, 6, "point"),
     "D5h": ([rot(Z, 5), rot(X, 2), sigma(Z)], 20, 6, "point"),
     "D4d": ([S(8), rot(X, 2)], 16, 6, "point"),
+    # more of them (v1.11.0): the eight-fold groups (uranocene is D8h = D8 x Ci; D8* needs cos 22.5 deg), D6d, and
+    # the cyclic C5, C5h, S8
+    "C8v": ([rot(Z, 8), sigma(Y)], 16, 8, "point"),
+    "D8": ([rot(Z, 8), rot(X, 2)], 16, 8, "point"),
+    "D6d": ([S(12), rot(X, 2)], 24, 8, "point"),
+    "C5": ([rot(Z, 5)], 5, 6, "point"),
+    "C5h": ([rot(Z, 5), sigma(Z)], 10, 6, "point"),
+    "S8": ([S(8)], 8, 6, "point"),
     "Cinfv": ([rot(Z, NLIN), sigma(Y)], 2 * NLIN, 8, "linear"),
 }
 PRODUCTS = {"Ci": "C1", "C2h": "C2", "D2h": "D2", "D3d": "D3", "D4h": "D4", "D6h": "D6", "Th": "T", "Oh": "O",
             "Ih": "I", "Dinfh": "Cinfv", "S6": "C3", "C4h": "C4", "C6h": "C6",
-            "D5d": "D5"}
+            "D5d": "D5", "D8h": "D8"}
 LSUB = 4
 LIN_KEEP, LIN_SIX = 8, 4
 

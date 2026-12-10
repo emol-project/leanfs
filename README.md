@@ -5,11 +5,11 @@ ORCID [0009-0004-7674-5540](https://orcid.org/0009-0004-7674-5540)) and
 Takeshi Noro (Independent Researcher, Sapporo, Hokkaido, Japan;
 ORCID [0009-0005-5486-0350](https://orcid.org/0009-0005-5486-0350)).
 
-**Version 1.10.0** (2026-12-10). Lean 4 with Mathlib
+**Version 1.11.0** (2026-12-10). Lean 4 with Mathlib
 (`lean-toolchain`, `lakefile.toml`). License: Apache-2.0 (`LICENSE`).
 About 65,000 lines in 253 files (252 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`), see `checks/Axioms.lean`. The kernel certificates of the tables of
-`tables/lf/` (`LeanFSTables`, not built by default, see Build) are another 753,200 lines in 845 files, mostly generated.
+`tables/lf/` (`LeanFSTables`, not built by default, see Build) are another 1,042,000 lines in 956 files, mostly generated.
 
 Phase conventions are the most common source of errors in the algebra of configuration state functions (CSFs):
 signs of coefficients of fractional parentage (cfp), particle–hole conjugation, the order of couplings, the
@@ -22,7 +22,7 @@ the point groups, the double groups and the linear groups in one JSON format tha
 | For atomic and molecular physicists, quantum chemists, code developers | For formal mathematicians and Lean users |
 |---|---|
 | **No Lean needed.** The tables of `tables/lf/`: irreps, coupling coefficients and 6-Γ of the point groups, the double groups (spin-orbitals, real form under time reversal) and the linear groups; cfp of molecular shells (`π`, `e`, `t₂`, …) and spinor shells (`E1/2`, `G3/2`, …); unit double tensors for crystal field and spin–orbit. One reader in Python, standard library only. | The convention-independent Racah–Wigner algebra of corepresentations (antilinear elements, commutants `D ∈ {ℝ, ℂ, ℍ}`): conventions as gauges, the 6-Γ as the associator, cfp and particle–hole relations, Howe duality for seniority, SU(2), point and double groups, Racah's `G₂ ⊂ SO(7)`. About 65,000 lines, no `sorry`, standard axioms only. |
-| How the tables compare with Koster, Griffith, Damhus–Harnung–Schäffer, Butler, Piepho–Schatz, Edmonds, Racah: what agrees, through which invariant, and where the books differ from each other (for example the `tan θ = 2` rotation between multiplicity separations of `O*`, a misprint in Butler). | Kernel certificates of all 82 group tables (irreps, couplings, 6-Γ, the pentagon) and of the cfp of 40 of the 43 shells, and 78 numerical checks against independent computations and published tables. |
+| How the tables compare with Koster, Griffith, Damhus–Harnung–Schäffer, Butler, Piepho–Schatz, Edmonds, Racah: what agrees, through which invariant, and where the books differ from each other (for example the `tan θ = 2` rotation between multiplicity separations of `O*`, a misprint in Butler). | Kernel certificates of all 96 group tables (irreps, couplings, 6-Γ, the pentagon) and of the cfp of 40 of the 43 shells, and 79 numerical checks against independent computations and published tables. |
 | → [**docs/GUIDE_PHYSICS.md**](docs/GUIDE_PHYSICS.md) | → [**docs/GUIDE_FORMAL.md**](docs/GUIDE_FORMAL.md) |
 
 ## Quick start
@@ -50,6 +50,9 @@ as `python3 checks/check_example.py`. Build the Lean library: see [Build](#build
   field used here; the normalization is checked in Python). The linear groups `C∞v`, `D∞h` and their double groups
   are certified as the infinite groups they are (all rotations about the axis), with the pentagon for the labels of
   their 6-Γ (`Λ ≤ 4`, `Ω ≤ 7/2`).
+- **The groups `D₈`, `C₈ᵥ`, `D₈ₕ`, `D₆d`, `C₅`, `C₅ₕ`, `S₈`** and their double groups (14 tables) are certified in the
+  weight basis (`TabDih`, `TabCyc`): the theorems hold for the dihedral double groups and the cyclic groups of every
+  order, and no cosine enters the checks.
 - **The cfp of 40 of the 43 shells** are certified by the kernel too: with the couplings they give matrix elements of
   `a⁺` that satisfy the anticommutation relations, hence are those between orthonormal states of the Fock space
   (`CfpCar`, `TabShell.<shell>.main`). For the shells `g`, `h` of `I` and `I5/2` of `I*`, and for the operator tables,
@@ -89,10 +92,10 @@ lake env lean checks/Axioms.lean
 sh checks/run_all.sh      # build, axioms and all numerical checks (Python 3, standard library only)
 ```
 
-The kernel certificates of the tables (`LeanFSTables`: the 32 crystallographic point groups and their 32 double groups, and `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and their double groups over `ℤ[√2, √5, √(10 + 2√5), i]` and, for `D₄d*`, `ℤ[√2, √(2 + √2), i]`, `I`, `I_h`, `I*`, `I_h*`, and `C∞v`, `D∞h` and their double groups; the double groups
+The kernel certificates of the tables (`LeanFSTables`: the 32 crystallographic point groups and their 32 double groups, and `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and their double groups over `ℤ[√2, √5, √(10 + 2√5), i]` and, for `D₄d*`, `ℤ[√2, √(2 + √2), i]`, `I`, `I_h`, `I*`, `I_h*`, and `C∞v`, `D∞h` and their double groups, and `C₈ᵥ`, `D₈`, `D₈ₕ`, `D₆d`, `C₅`, `C₅ₕ`, `S₈` and their double groups; the double groups
 `D₄*`, `T*`, `O*`, `T_d*`, `C₂ᵥ*`, `D₂*`, `C₃ᵥ*`, `D₃*`, `C₄ᵥ*`, `D₂d*`, `D₃ₕ*`, `C₆ᵥ*`, `D₆*`, `C₁*`, `C₂*`, `C_s*`, `C₃*`, `C₄*`, `C₆*`, `S₄*`, `C₃ₕ*`, the single groups `C₁`, `C₂`, `C_s`, `C₂ᵥ`, `D₂`, `C₃ᵥ`, `D₃`, `C₄ᵥ`, `D₄`, `D₂d`, `D₃ₕ`, `C₆ᵥ`, `D₆`, `T`, `T_d`, `O`, `C₃`, `C₄`, `C₆`, `S₄`, `C₃ₕ`, and the products with
 inversion `Cᵢ`, `C₂ₕ`, `D₂ₕ`, `D₃d`, `D₄ₕ`, `D₆ₕ`, `S₆`, `C₄ₕ`, `C₆ₕ`, `T_h`, `O_h` and `Cᵢ*`, `C₂ₕ*`, `D₂ₕ*`, `D₃d*`, `D₄ₕ*`, `D₆ₕ*`, `S₆*`, `C₄ₕ*`, `C₆ₕ*`, `T_h*`, `O_h*`) are not built by `lake build`; they take
-about eight hours (the sum over the modules, built one at a time) and up to 9 GB for one module (the modules are chained in two lines, so that at most two are built at a time; the pentagon modules and those of the single groups and the products with inversion continue the second line):
+about ten hours (the sum over the modules, built one at a time) and up to 9 GB for one module (the modules are chained in two lines, so that at most two are built at a time; the pentagon modules and those of the single groups and the products with inversion continue the second line):
 
 ```
 lake build LeanFSTables
