@@ -620,11 +620,15 @@ SINGLE = {
     "C5": ([rot(Z, 5)], 5, 6, "point"),
     "C5h": ([rot(Z, 5), sigma(Z)], 10, 6, "point"),
     "S8": ([S(8)], 8, 6, "point"),
+    # the seven-fold groups (v1.12.0): cos 2 pi/7 is no expression in square roots
+    "C7v": ([rot(Z, 7), sigma(Y)], 14, 8, "point"),
+    "D7": ([rot(Z, 7), rot(X, 2)], 14, 8, "point"),
+    "D7h": ([rot(Z, 7), rot(X, 2), sigma(Z)], 28, 8, "point"),
     "Cinfv": ([rot(Z, NLIN), sigma(Y)], 2 * NLIN, 8, "linear"),
 }
 PRODUCTS = {"Ci": "C1", "C2h": "C2", "D2h": "D2", "D3d": "D3", "D4h": "D4", "D6h": "D6", "Th": "T", "Oh": "O",
             "Ih": "I", "Dinfh": "Cinfv", "S6": "C3", "C4h": "C4", "C6h": "C6",
-            "D5d": "D5", "D8h": "D8"}
+            "D5d": "D5", "D8h": "D8", "D7d": "D7"}
 LSUB = 4
 LIN_KEEP, LIN_SIX = 8, 4
 

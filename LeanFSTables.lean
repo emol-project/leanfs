@@ -949,6 +949,109 @@ import LeanFS.TabD6dStarPent0
 import LeanFS.TabD6dStarPent1
 import LeanFS.TabD6dStarPent2
 import LeanFS.TabD6dStarPent
+import LeanFS.TabC7vData
+import LeanFS.TabC7vRep
+import LeanFS.TabC7vSix0
+import LeanFS.TabC7vSix1
+import LeanFS.TabC7vSix2
+import LeanFS.TabC7vSix3
+import LeanFS.TabC7vSix4
+import LeanFS.TabC7vPentData
+import LeanFS.TabC7vPent0
+import LeanFS.TabC7vPent
+import LeanFS.TabD7Data
+import LeanFS.TabD7Rep
+import LeanFS.TabD7Six0
+import LeanFS.TabD7Six1
+import LeanFS.TabD7Six2
+import LeanFS.TabD7Six3
+import LeanFS.TabD7Six4
+import LeanFS.TabD7PentData
+import LeanFS.TabD7Pent0
+import LeanFS.TabD7Pent
+import LeanFS.TabD7hData
+import LeanFS.TabD7hRep
+import LeanFS.TabD7hSix0
+import LeanFS.TabD7hSix1
+import LeanFS.TabD7hSix2
+import LeanFS.TabD7hSix3
+import LeanFS.TabD7hSix4
+import LeanFS.TabD7hSix5
+import LeanFS.TabD7hSix6
+import LeanFS.TabD7hSix7
+import LeanFS.TabD7hSix8
+import LeanFS.TabD7hSix9
+import LeanFS.TabD7hPentData
+import LeanFS.TabD7hPent0
+import LeanFS.TabD7hPent
+import LeanFS.TabC7vStarData
+import LeanFS.TabC7vStarRep
+import LeanFS.TabC7vStarSix0
+import LeanFS.TabC7vStarSix1
+import LeanFS.TabC7vStarSix2
+import LeanFS.TabC7vStarSix3
+import LeanFS.TabC7vStarSix4
+import LeanFS.TabC7vStarSix5
+import LeanFS.TabC7vStarSix6
+import LeanFS.TabC7vStarSix7
+import LeanFS.TabC7vStarSix8
+import LeanFS.TabC7vStarSix9
+import LeanFS.TabC7vStarPentData
+import LeanFS.TabC7vStarPent0
+import LeanFS.TabC7vStarPent
+import LeanFS.TabD7StarData
+import LeanFS.TabD7StarRep
+import LeanFS.TabD7StarSix0
+import LeanFS.TabD7StarSix1
+import LeanFS.TabD7StarSix2
+import LeanFS.TabD7StarSix3
+import LeanFS.TabD7StarSix4
+import LeanFS.TabD7StarSix5
+import LeanFS.TabD7StarSix6
+import LeanFS.TabD7StarSix7
+import LeanFS.TabD7StarSix8
+import LeanFS.TabD7StarSix9
+import LeanFS.TabD7StarPentData
+import LeanFS.TabD7StarPent0
+import LeanFS.TabD7StarPent
+import LeanFS.TabD7hStarData
+import LeanFS.TabD7hStarRep
+import LeanFS.TabD7hStarSix0
+import LeanFS.TabD7hStarSix1
+import LeanFS.TabD7hStarSix2a
+import LeanFS.TabD7hStarSix2b
+import LeanFS.TabD7hStarSix3a
+import LeanFS.TabD7hStarSix3b
+import LeanFS.TabD7hStarSix4a
+import LeanFS.TabD7hStarSix4b
+import LeanFS.TabD7hStarSix5a
+import LeanFS.TabD7hStarSix5b
+import LeanFS.TabD7hStarSix6a
+import LeanFS.TabD7hStarSix6b
+import LeanFS.TabD7hStarSix7a
+import LeanFS.TabD7hStarSix7b
+import LeanFS.TabD7hStarSix8
+import LeanFS.TabD7hStarSix9
+import LeanFS.TabD7hStarSix10a
+import LeanFS.TabD7hStarSix10b
+import LeanFS.TabD7hStarSix11a
+import LeanFS.TabD7hStarSix11b
+import LeanFS.TabD7hStarSix12a
+import LeanFS.TabD7hStarSix12b
+import LeanFS.TabD7hStarSix13a
+import LeanFS.TabD7hStarSix13b
+import LeanFS.TabD7hStarSix14a
+import LeanFS.TabD7hStarSix14b
+import LeanFS.TabD7hStarSix15a
+import LeanFS.TabD7hStarSix15b
+import LeanFS.TabD7hStarSix16a
+import LeanFS.TabD7hStarSix16b
+import LeanFS.TabD7hStarPentData
+import LeanFS.TabD7hStarPent0
+import LeanFS.TabD7hStarPent1
+import LeanFS.TabD7hStarPent2
+import LeanFS.TabD7hStarPent3
+import LeanFS.TabD7hStarPent
 
 /-!
 # Kernel certificates of the coupling tables
@@ -994,10 +1097,10 @@ kernel checks the finite part. `D∞h` is the product with the inversion (`TabLi
 stop at `Λ = 4`, `Ω = 7/2`, so the pentagon (`TabCertQ.Cinfv.pentagon`) is for all labels and trees whose blocks are
 in the table (`TabPent.PentIn`, from `PentPart`, `TabPentPart`).
 
-The groups `D₈`, `C₈ᵥ`, `D₆d` and their double groups (`TabD8*`, `TabC8v*`, `TabD6d*`, `Tab…Star*`, from
+The groups `D₈`, `C₈ᵥ`, `D₆d`, `D₇`, `C₇ᵥ`, `D₇ₕ` and their double groups (`TabD8*`, …, `TabD7hStar*`, from
 `tools/gen_lean_dih.py`) are certified in the weight basis (`TabDih`): the group is the dihedral double group
 `QuaternionGroup n`, for any `n`; the rotations are diagonal, a coupling commutes with them when the weights add up modulo
-`2 n`, and the kernel checks this and one perpendicular rotation; no `cos (π/n)` is needed. `D₈ₕ` and `D₈ₕ*` are the
+`2 n`, and the kernel checks this and one perpendicular rotation; no `cos (π/n)` is needed. `D₈ₕ`, `D₇d` and their double groups are the
 products with the inversion (`TabDih.Cpl.par`). The cyclic `C₅`, `C₅ₕ`, `S₈` and their double groups (`TabC5`, …, from
 `tools/gen_lean_cyc.py`): `TabCyc.cert`, all couplings and 6-Γ are `1`.
 
@@ -1007,5 +1110,5 @@ creation operators made from the cfp, the couplings of the group and the spin sa
 (`TabShell.<shell>.main`, from `CfpCar`). Left are `G`, `H` of `I` and `I5/2` of `I*`, whose norms leave the ring.
 
 They are a library of their own, not imported by `LeanFS.lean` and not built by `lake build`: they take about
-ten hours (the sum over the modules, built one at a time) and up to 9 GB for one module. Build them with `lake build LeanFSTables`; their axioms are printed by `checks/AxiomsTables.lean`.
+thirteen hours (the sum over the modules, built one at a time) and up to 9 GB for one module. Build them with `lake build LeanFSTables`; their axioms are printed by `checks/AxiomsTables.lean`.
 -/

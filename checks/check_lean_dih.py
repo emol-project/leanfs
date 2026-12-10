@@ -26,11 +26,12 @@ import gen_lean_tabq as G  # noqa: E402
 import gen_lean_dih as C  # noqa: E402
 import gen_lean_cyc as Z  # noqa: E402
 
-# the modules are in one line, in this order, after the last shell
+# the modules are in two lines after the last shell, each in this order: these and the seven-fold ones
 AFTER = "TabShTdStarG32"
 CYCLIC = ["C5", "C5h", "S8", "C5_double", "C5h_double", "S8_double"]
 DIHEDRAL = ["D8", "C8v", "D6d", "D8_double", "C8v_double", "D6d_double"]
-PRODUCTS = [("D8h", "D8"), ("D8h_double", "D8_double")]
+SEVEN = ["C7v", "D7", "D7h", "C7v_double", "D7_double", "D7h_double"]
+PRODUCTS = [("D8h", "D8"), ("D8h_double", "D8_double"), ("D7d", "D7"), ("D7d_double", "D7_double")]
 FAIL = []
 
 
@@ -115,7 +116,9 @@ for src in CYCLIC:
            f"Z_{E['N']}, {E['nsix']} blocks, distance {E['err']:.1e}")
     prev = modules(src, lambda name, tmp, after: Z.emit(E, name, tmp, after), prev)
 built = {}
-for src in DIHEDRAL:
+for src in DIHEDRAL + SEVEN:
+    if src == SEVEN[0]:
+        prev = AFTER
     D = built[src] = C.build(os.path.join(LF, src + ".json"))
     report(f"{src}.json: irreps, couplings, 6-Gamma and pentagon, exact in the weight basis", D["npent"] > 0,
            f"n = {D['group_n']}, {len(D['labels'])} irreps, {sum(map(len, D['cg'].values()))} couplings, "
