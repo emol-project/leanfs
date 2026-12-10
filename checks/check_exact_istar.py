@@ -5,8 +5,8 @@
 #     coupling is c0 / sqrt(nu) with c0 in K, c0^H c0 = nu 1, equal to the table to 1e-9, and every 6-Gamma block
 #     is F0[i][j] / sqrt(lambda_i mu_j) to 1e-9;
 #  2. tools/gen_lean_col.py --exact writes the Lean modules of the first-column certificate from it (into a
-#     temporary directory: the kernel check of I* is not part of the library, its dense arithmetic in K is too
-#     slow for the kernel), and no TabIStar module is in LeanFS;
+#     temporary directory). These are the checks in K itself, too slow for the kernel; the modules of the library
+#     are written with --mod, by residues, and compared by check_lean_tabis.py;
 #  3. control: tools/exact_double.py rejects a table with one 6-Gamma entry changed in sign (T*, for speed).
 # Usage: python3 check_exact_istar.py   (about five minutes)
 import json
@@ -49,8 +49,6 @@ with tempfile.TemporaryDirectory() as tmp:
         report("tools/gen_lean_col.py --exact writes the modules", len(written) > 0, f"{len(written)} modules")
     except G.Fail as e:
         report("I_double.json rebuilt exactly (tools/exact_double.py)", False, str(e))
-extra = sorted(f for f in os.listdir(os.path.join(ROOT, "LeanFS")) if f.startswith("TabIStar"))
-report("no TabIStar module in LeanFS", not extra, ", ".join(extra[:5]))
 
 # 3. control
 with open(os.path.join(ROOT, "tables", "lf", "T_double.json"), encoding="utf-8") as fh:

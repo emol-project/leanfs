@@ -630,6 +630,173 @@ import LeanFS.TabD4dStarSix10
 import LeanFS.TabD4dStarPentData
 import LeanFS.TabD4dStarPent0
 import LeanFS.TabD4dStarPent
+import LeanFS.TabColGen
+import LeanFS.TabIData
+import LeanFS.TabIRep
+import LeanFS.TabIColSix0
+import LeanFS.TabIColData
+import LeanFS.TabICol0
+import LeanFS.TabICol1
+import LeanFS.TabICol2
+import LeanFS.TabICol3
+import LeanFS.TabICol4
+import LeanFS.TabICol5
+import LeanFS.TabICol6
+import LeanFS.TabICol7
+import LeanFS.TabICol
+import LeanFS.TabIhData
+import LeanFS.TabIhRep
+import LeanFS.TabIhCg0
+import LeanFS.TabIhCg1
+import LeanFS.TabIhCg2
+import LeanFS.TabIhCg3
+import LeanFS.TabIhCg4
+import LeanFS.TabIStarData
+import LeanFS.TabIStarRep
+import LeanFS.TabIStarCg0
+import LeanFS.TabIStarCg1
+import LeanFS.TabIStarCg2
+import LeanFS.TabIStarCg3
+import LeanFS.TabIStarColSix0
+import LeanFS.TabIStarColSix1
+import LeanFS.TabIStarColData
+import LeanFS.TabIStarCol0
+import LeanFS.TabIStarCol1
+import LeanFS.TabIStarCol2
+import LeanFS.TabIStarCol3
+import LeanFS.TabIStarCol4
+import LeanFS.TabIStarCol5
+import LeanFS.TabIStarCol6
+import LeanFS.TabIStarCol7
+import LeanFS.TabIStarCol8
+import LeanFS.TabIStarCol9
+import LeanFS.TabIStarCol10
+import LeanFS.TabIStarCol11
+import LeanFS.TabIStarCol12
+import LeanFS.TabIStarCol13
+import LeanFS.TabIStarCol14
+import LeanFS.TabIStarCol15
+import LeanFS.TabIStarCol16
+import LeanFS.TabIStarCol17
+import LeanFS.TabIStarCol18
+import LeanFS.TabIStarCol19
+import LeanFS.TabIStarCol20
+import LeanFS.TabIStarCol21
+import LeanFS.TabIStarCol22
+import LeanFS.TabIStarCol23
+import LeanFS.TabIStarCol24
+import LeanFS.TabIStarCol25
+import LeanFS.TabIStarCol26
+import LeanFS.TabIStarCol27
+import LeanFS.TabIStarCol28
+import LeanFS.TabIStarCol29
+import LeanFS.TabIStarCol30
+import LeanFS.TabIStarCol31
+import LeanFS.TabIStarCol32
+import LeanFS.TabIStarCol33
+import LeanFS.TabIStarCol34
+import LeanFS.TabIStarCol35
+import LeanFS.TabIStarCol36
+import LeanFS.TabIStarCol37
+import LeanFS.TabIStarCol38
+import LeanFS.TabIStarCol39
+import LeanFS.TabIStarCol40
+import LeanFS.TabIStarCol41
+import LeanFS.TabIStarCol42
+import LeanFS.TabIStarCol43
+import LeanFS.TabIStarCol44
+import LeanFS.TabIStarCol45
+import LeanFS.TabIStarCol46
+import LeanFS.TabIStarCol47
+import LeanFS.TabIStarCol48
+import LeanFS.TabIStarCol49
+import LeanFS.TabIStarCol50
+import LeanFS.TabIStarCol51
+import LeanFS.TabIStarCol52
+import LeanFS.TabIStarCol53
+import LeanFS.TabIStarCol54
+import LeanFS.TabIStarCol55
+import LeanFS.TabIStarCol56
+import LeanFS.TabIStarCol57
+import LeanFS.TabIStarCol58
+import LeanFS.TabIStarCol59
+import LeanFS.TabIStarCol60
+import LeanFS.TabIStarCol61
+import LeanFS.TabIStarCol62
+import LeanFS.TabIStarCol63
+import LeanFS.TabIStarCol64
+import LeanFS.TabIStarCol65
+import LeanFS.TabIStarCol66
+import LeanFS.TabIStarCol67
+import LeanFS.TabIStarCol68
+import LeanFS.TabIStarCol69
+import LeanFS.TabIStarCol70
+import LeanFS.TabIStarCol71
+import LeanFS.TabIStarCol72
+import LeanFS.TabIStarCol73
+import LeanFS.TabIStarCol74
+import LeanFS.TabIStarCol75
+import LeanFS.TabIStarCol76
+import LeanFS.TabIStarCol77
+import LeanFS.TabIStarCol78
+import LeanFS.TabIStarCol79
+import LeanFS.TabIStarCol80
+import LeanFS.TabIStarCol81
+import LeanFS.TabIStarCol
+import LeanFS.TabIhStarData
+import LeanFS.TabWords
+import LeanFS.TabIhStarRows0
+import LeanFS.TabIhStarRows1
+import LeanFS.TabIhStarRows2
+import LeanFS.TabIhStarRows3
+import LeanFS.TabIhStarRows4
+import LeanFS.TabIhStarRows5
+import LeanFS.TabIhStarChi0
+import LeanFS.TabIhStarChi1
+import LeanFS.TabIhStarRep
+import LeanFS.TabIhStarCg0
+import LeanFS.TabIhStarCg1
+import LeanFS.TabIhStarCg2
+import LeanFS.TabIhStarCg3
+import LeanFS.TabIhStarCg4
+import LeanFS.TabIhStarCg5
+import LeanFS.TabIhStarCg6
+import LeanFS.TabIhStarCg7
+import LeanFS.TabIhStarCg8
+import LeanFS.TabIhStarCg9
+import LeanFS.TabIhStarCg10
+import LeanFS.TabIhStarCg11
+import LeanFS.TabIhStarCg12
+import LeanFS.TabIhStarCg13
+import LeanFS.TabIhStarCg14
+import LeanFS.TabIhStarCg15
+import LeanFS.TabIhStarCg16
+import LeanFS.TabIhStarCg17
+import LeanFS.TabLin
+import LeanFS.PentPart
+import LeanFS.TabPentPart
+import LeanFS.TabCinfvRep
+import LeanFS.TabCinfvSix0
+import LeanFS.TabCinfvSix1
+import LeanFS.TabCinfvPentData
+import LeanFS.TabCinfvPentOrth
+import LeanFS.TabCinfvPent0
+import LeanFS.TabCinfvPent
+import LeanFS.TabCinfvStarRep
+import LeanFS.TabCinfvStarSix0
+import LeanFS.TabCinfvStarSix1
+import LeanFS.TabCinfvStarSix2
+import LeanFS.TabCinfvStarSix3
+import LeanFS.TabCinfvStarSix4
+import LeanFS.TabCinfvStarSix5
+import LeanFS.TabCinfvStarSix6
+import LeanFS.TabCinfvStarPentData
+import LeanFS.TabCinfvStarPentOrth
+import LeanFS.TabCinfvStarPent0
+import LeanFS.TabCinfvStarPent1
+import LeanFS.TabCinfvStarPent2
+import LeanFS.TabCinfvStarPent3
+import LeanFS.TabCinfvStarPent
 
 /-!
 # Kernel certificates of the coupling tables
@@ -654,8 +821,27 @@ Beyond them, the non-crystallographic molecular groups `C₅ᵥ`, `D₅`, `D₅�
 `TabD5dStar*` over `ℤ[√2, √5, √(10 + 2√5), i]` (`TabCertK5`: `sin 72° = √(10 + 2√5)/4`); `TabD4dStar*` over
 `ℤ[√2, √(2 + √2), i]` (`TabCertK8`: `cos 22.5° = √(2 + √2)/2`). `TabCertK5`, `TabCertK8` and their `TabFaith`, `TabChiRow`,
 `TabSixRow`, `TabPent` are those of `ℤ[√2, √3, √5, i]` rewritten by `tools/gen_lean_field.py` for a tower whose level
-`√r` has its radicand `r` in the level below (`V.Ops.liftV`, `V.Model.succV`). The icosahedral tables (`I`, `I_h`, `I*`, `I_h*`) and the linear ones are not certified by the kernel.
+`√r` has its radicand `r` in the level below (`V.Ops.liftV`, `V.Model.succV`). The icosahedral group `I` (`TabIData`, `TabIRep`, `TabICol*`, from `tools/gen_lean_col.py --exact`) and `I_h`
+(`TabIh*`, `--parity-of=I`): the couplings of `I.json` are `c0/√ν` with norms `ν` (such as `4/3`, `43/32`,
+`2 + 2√5/3`) whose square roots leave `ℤ[√2, √3, √5, i]`, so the modules hold the unnormalized couplings `c0`, and
+the kernel checks the irreps, that the `c0` intertwine, that their partners `c0/ν` are orthogonal to them, the
+recouplings of the unnormalized trees (`TabCertQ.I.isSix`) and the pentagon (`TabCertQ.I.pentagon`, through
+`TabCol`; one intertwining check per generator and irrep, `TabColGen`, to keep the memory down). The double
+groups `I*` (`TabIStar*`) and `I_h*` (`TabIhStar*`) have the same theorems; their numbers are dense (16 coordinates,
+about 0.3 s per product in the kernel), so their modules (`--mod`) check each identity by its residue modulo one
+prime of 4097 bits with roots of `2, 3, 5, -1`, and a bound on the size of its two sides: an element `x` with
+residue `0` and `size x ^ 16 < M` is `0` (`TabMod`; `TabModW` derives the checks of `TabCertQ` and `TabCol` from
+those on residues). 
+
+The linear groups: `C∞v` (`TabCinfv*`) and its double group (`TabCinfvStar*`), from `tools/gen_lean_lin.py`. The
+tables list matrices for the finite group `C₂₅ᵥ`; the certificates are about the linear group itself, all rotations
+about the axis (`LinMol.axial`): `TabLin` proves once that an irrep given by its weights and one unitary matrix is a
+unitary homomorphism, irreducible, and inequivalent to the others (`TabCertQ.Cinfv.inequiv`), and that a coupling
+which respects the weights and commutes with one perpendicular axis commutes with every element (`TabLin.Cpl`); the
+kernel checks the finite part. `D∞h` is the product with the inversion (`TabLin.Cpl.par`, `par_schur_ne`). The 6-Γ
+stop at `Λ = 4`, `Ω = 7/2`, so the pentagon (`TabCertQ.Cinfv.pentagon`) is for all labels and trees whose blocks are
+in the table (`TabPent.PentIn`, from `PentPart`, `TabPentPart`).
 
 They are a library of their own, not imported by `LeanFS.lean` and not built by `lake build`: they take about
-four hours (the sum over the modules, built one at a time) and up to 7 GB for one module. Build them with `lake build LeanFSTables`; their axioms are printed by `checks/AxiomsTables.lean`.
+eight hours (the sum over the modules, built one at a time) and up to 9 GB for one module. Build them with `lake build LeanFSTables`; their axioms are printed by `checks/AxiomsTables.lean`.
 -/

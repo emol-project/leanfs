@@ -623,7 +623,7 @@ def emit(D, name, outdir, after=None, iso=True, data_only=False):
         f"* The table is the product of `{base['src']}` with `Cᵢ`: its couplings are those of that table (the data",
         f"  module defines them as the couplings of `TabCertQ.{base['name']}`), so its 6-Γ blocks are those of that",
         "  table, on the same coupling matrices (" + ("`TabCert.D4Star.six_*`, the same numbers over `ℤ[√2, i]`" if base["name"] == "D4StarQ"
-                                                  else f"`TabCertQ.{base['name']}.six_*`")
+                                                  else f"`TabCertQ.{base['name']}.{'six_*' if iso else 'isSix'}`")
         + f"), and so is the pentagon (`TabCertQ.{base['name']}.pentagon`).",
     ] if base else []) + [
         "-/",

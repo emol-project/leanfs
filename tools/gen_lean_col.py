@@ -23,11 +23,22 @@ Without --exact the table is read as tools/gen_lean_tabq.py does (with all its e
                                 triples above MAXWORK), split into files by the work
   LeanFS/Tab<Name>Col.lean      the recouplings and the pentagon equation (`isSix`, `pentagon`, from `TabCol.TabC.isSix`, `pentagon`)
 
+With --exact the checks `gen_<x>` are split by generator and irrep (LeanFS/TabColGen.lean), to bound the memory.
+
+With --mod (I*, whose numbers are dense in K) the kernel checks every identity by its residue modulo one large prime
+and a bound on its size (LeanFS/TabMod.lean, TabModW.lean; `to_mod`); the theorems are the same.
+
+With --mod --parity-of=IStar (I_h*) the theorems on the irreps go to Tab<Name>Rows<k> (`split_rows`).
+
+With --exact --parity-of=I (I_h) only Tab<Name>Data, Tab<Name>Rep and Tab<Name>Cg<k> (the intertwining theorems, CGFILE
+of them per file) are written: the recouplings are those of the base.
+
 Each file imports the one before (and `Tab<Name>ColData` imports `--after`), so that lake builds them one at a
 time. Standard library only.
 """
 import math
 import os
+import random
 import sys
 from fractions import Fraction as Fr
 
@@ -362,6 +373,7 @@ def emit_col(D, name, outdir, after=None):
     data = [f"import LeanFS.{prev}"]
     if D["cpd"] is not None:
         data.append(f"import LeanFS.Tab{name}Rep")
+        data.append("import LeanFS.TabColGen")
     else:
         data.append(f"import LeanFS.Tab{name}Data")
     data += [
@@ -451,7 +463,32 @@ def emit_col(D, name, outdir, after=None):
         data.append(f"theorem orth_{x} : tabc.orthX {s6} ⟨{x}, by decide⟩ = true := by decide +kernel")
     data.append("")
     for x in range(n):
-        data.append(f"theorem gen_{x} : tabc.genX {S} ⟨{x}, by decide⟩ = true := by decide +kernel")
+        if D["cpd"] is None:
+            data.append(f"theorem gen_{x} : tabc.genX {S} ⟨{x}, by decide⟩ = true := by decide +kernel")
+            continue
+        # an unnormalized table (tools/exact_double.py): one declaration per generator and irrep y
+        # (LeanFS/TabColGen.lean), since one genX of I (irrep H) needs about 12 GB in the kernel
+        pieces = []
+        for k in range(ng):
+            for y in range(n):
+                data.append(f"theorem gen_{x}_{k}_{y} : tabc.genKY {S} ⟨{x}, by decide⟩ ⟨{k}, by decide⟩ "
+                            f"⟨{y}, by decide⟩ = true := by decide +kernel")
+                pieces.append(f"gen_{x}_{k}_{y}")
+        data += [f"theorem gen_{x} : tabc.genX {S} ⟨{x}, by decide⟩ = true :=",
+                 "  TabC.genX_of_pieces fun k y => by",
+                 "    obtain ⟨k, hk⟩ := k",
+                 "    obtain ⟨y, hy⟩ := y",
+                 f"    change k < {ng} at hk",
+                 f"    change y < {n} at hy",
+                 "    interval_cases k <;> interval_cases y"]
+        line = "    exacts ["
+        for i, p in enumerate(pieces):
+            piece = p + (", " if i < len(pieces) - 1 else "]")
+            if len(line) + len(piece) > 118:
+                data.append(line.rstrip())
+                line = "      "
+            line += piece
+        data.append(line)
     data.append("")
     for x in range(n):
         data.append(f"theorem cyc_{x} : tabc.cycX ⟨{x}, by decide⟩ = true := by decide +kernel")
@@ -572,6 +609,140 @@ def emit_col(D, name, outdir, after=None):
     return written
 
 
+# ---------------------------------------------------------------- the checks by one residue (LeanFS/TabMod*.lean)
+HBITS = 256          # both sides of every identity have size below 2^HBITS (checked in the kernel)
+
+
+def mr(n,k=24):
+    d,s=n-1,0
+    while d%2==0: d//=2; s+=1
+    for _ in range(k):
+        a=random.randrange(2,n-1); x=pow(a,d,n)
+        if x in(1,n-1): continue
+        for _ in range(s-1):
+            x=x*x%n
+            if x==n-1: break
+        else: return False
+    return True
+def residue(hbits):
+    """(M, [r2, r3, r5, ri]): the least prime M = 1 mod 120 above 2^(16 hbits), with roots."""
+    random.seed(1)
+    k=(1<<(16*hbits))//120+1
+    while any((120*k+1)%q==0 for q in (7,11,13,17,19,23,29,31,37,41,43)) or not mr(120*k+1,1) or not mr(120*k+1): k+=1
+    p=120*k+1
+    def sq(a):
+        a%=p; q,s=p-1,0
+        while q%2==0: q//=2; s+=1
+        z=2
+        while pow(z,(p-1)//2,p)!=p-1: z+=1
+        m,c,t,r=s,pow(z,q,p),pow(a,q,p),pow(a,(q+1)//2,p)
+        while t!=1:
+            i,u=0,t
+            while u!=1: u=u*u%p; i+=1
+            b=pow(c,1<<(m-i-1),p); m,c=i,b*b%p; t=t*c%p; r=r*b%p
+        return min(r,p-r)
+    R=[sq(a) for a in (2,3,5,-1)]
+    assert all(r*r%p==a%p for r,a in zip(R,(2,3,5,-1)))
+    return p,R
+
+
+def to_mod(written, name, outdir):
+    """Rewrite the kernel checks of the modules of a dense table (I*) as checks of residues modulo one large prime M
+    (LeanFS/TabMod.lean, TabModW.lean): `okP` and the constants go to the data module, each `by decide +kernel` on products of entries becomes the `...W` check with its soundness lemma."""
+    import re
+    M, R = residue(HBITS)
+    for fn, _ in written:
+        p = os.path.join(outdir, fn)
+        txt = open(p, encoding="utf-8").read()
+        if fn == f"Tab{name}Data.lean":
+            txt = "import LeanFS.TabModW\n" + txt
+            end = f"end TabCertQ.{name}"
+            G.need(txt.count(end) == 1, "data module end")
+            txt = txt.replace(end, "\n".join([
+                "/-- A prime modulo which `2, 3, 5, -1` are squares, and the roots (`TabMod.Res`). -/",
+                f"def P : TabMod.Res := ⟨{M},", "  " + ",\n  ".join(map(str, R)) + "⟩", "",
+                "/-- The bound on the sizes. -/", f"def H : ℕ := {2 ** HBITS - 1}", "",
+                "theorem okP : TabMod.okH P H = true := by decide +kernel", "", end]))
+        dk = r"= true := by decide \+kernel"
+        txt = re.sub(r"allFrom \(repGenRow (\d+) (.*?)\) (\d+) (\d+) " + dk,
+                     r"allFrom (repGenRow \1 \2) \3 \4 = true :=\n  TabMod.rowsW okP \1 (by decide +kernel)", txt)
+        txt = re.sub(r"chiRow (\d+) chi (⟨\d+, by decide⟩) " + dk,
+                     r"chiRow \1 chi \2 = true := TabMod.chiW okP \1 (by decide +kernel)", txt)
+        if "ColSix" in fn or fn.endswith("ColData.lean"):
+            a = "open TabCertQ TabPent TabCol" + chr(10)
+            G.need(txt.count(a) == 1, "open line")
+            txt = txt.replace(a, a + chr(10) + "set_option maxRecDepth 100000" + chr(10))
+            # the kernel needs no compiled code of the tables (and the compiler runs out of time on them)
+            txt = re.sub(r"(?m)^def (six\w+|d\d\w+|\w+T|tabc) ", r"noncomputable def \1 ", txt)
+        if "theorem cg_" in txt:
+            head, *blocks = re.split(r"(?m)^(?=theorem cg_)", txt)
+            txt = head + "".join(map(int_theorems, blocks))
+        txt = re.sub(r"tabc\.genKY (\d+) (.*?) " + dk,
+                     r"tabc.genKY \1 \2 = true :=\n  TabMod.genW okP \1 (by decide +kernel)", txt)
+        txt = re.sub(r"tabc\.colD (\d+) (.*?) " + dk,
+                     r"tabc.colD \1 \2 = true :=\n  TabMod.colW okP \1 (by decide +kernel)", txt)
+        txt = re.sub(r"tabc\.colABC (\d+) (.*?) " + dk,
+                     r"tabc.colABC \1 \2 = true :=\n  TabMod.colABCW okP \1 (by decide +kernel)", txt)
+
+        def orth(g):
+            x, s = int(g.group(1)), g.group(2)
+            n = len(re.findall(r"^theorem orth_\d+ : tabc\.orthX", txt0, re.M))
+            return "\n".join(
+                [f"theorem orth_{x}_{y} : TabMod.orthXYW P H tabc {s} ⟨{x}, by decide⟩ ⟨{y}, by decide⟩ = true := by "
+                 "decide +kernel" for y in range(n)]
+                + [f"theorem orth_{x} : tabc.orthX {s} ⟨{x}, by decide⟩ = true :=",
+                   f"  TabMod.orthW okP {s} fun y => by", "    obtain ⟨y, hy⟩ := y", f"    change y < {n} at hy",
+                   "    interval_cases y", "    exacts [" + ", ".join(f"orth_{x}_{y}" for y in range(n)) + "]"])
+        txt0 = txt
+        txt = re.sub(r"theorem orth_(\d+) : tabc\.orthX (\d+) ⟨\d+, by decide⟩ " + dk, orth, txt)
+        cts = re.search(r"def ctT : BT ℤ := (.*?)\n\n", txt, re.S)
+        if cts:
+            ct = [int(v) for v in re.findall(r"BT\.lf \(+(-?\d+)", cts.group(1))]
+            order = bt_order(len(ct))
+            val = {i: c for i, c in zip(order, ct)}
+            G.need(len(ct) == len(val), "ct")
+            txt = re.sub(r"tabc\.cycX ⟨(\d+), by decide⟩ " + dk, lambda g:
+                         f"tabc.cycX ⟨{g.group(1)}, by decide⟩ = true :=\n  TabMod.cycW okP ({val[int(g.group(1))]}) "
+                         "(by decide +kernel)", txt)
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(txt)
+    return [(fn, open(os.path.join(outdir, fn), encoding="utf-8").read().count("\n")) for fn, _ in written]
+
+
+def int_theorems(block):
+    """Take the kernel checks out of one `cg_` theorem, one theorem `int_<x>_<y>_<z>_<r>` per coupling."""
+    import re
+    eqs = re.findall(r"kr \(Mof \((r\d+) g\)\) \(Mof \((r\d+) g\)\) \* Mof (c\S+) = \((\d+) : ℤ\) • "
+                     r"\(Mof c\S+ \* Mof \((r\d+) g\)\)", block)
+    parts = re.split(r"\s+\(by decide \+kernel\)", block)
+    G.need(eqs and len(parts) == len(eqs) + 1, "couplings of a cg theorem")
+    out, pre = parts[0], []
+    for (rx, ry, c, s, rz), p in zip(eqs, parts[1:]):
+        pre.append(f"theorem int_{c[1:]} : allF 2 (fun j => TabMod.intRowW P H {s} {rx} {ry} {rz} {c} (gS j)) = true "
+                   ":= by\n  decide +kernel\n")
+        out += f"\n      (TabMod.intGenW okP {s} int_{c[1:]})" + p
+    return "".join(pre) + out
+
+
+def split_cg_before(written, name, outdir):
+    """`split_cg`, and the next module imports the last of the new ones."""
+    written = split_cg(written, name, outdir)
+    last = max((f for f, _ in written if f.startswith(f"Tab{name}Cg")), key=lambda f: int(f[len(name) + 5:-5]))
+    p = os.path.join(outdir, f"Tab{name}ColSix0.lean")
+    txt = open(p, encoding="utf-8").read()
+    a = f"import LeanFS.Tab{name}Rep\n"
+    G.need(txt.count(a) == 1, "import of the blocks")
+    with open(p, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(txt.replace(a, f"import LeanFS.{last[:-5]}\n"))
+    return written
+
+
+def bt_order(n):
+    """The indices of the leaves of G.bt, from left to right (lookup by binary digits)."""
+    import re
+    return [int(v) for v in re.findall(r"\d+", G.bt(list(range(n)), lambda v: f"<{v}>", 0))]
+
+
 def emit_exact(path, name, outdir, after=None):
     """A table of tools/exact_double.py: the Data and Rep modules (gen_lean_tabq.emit, couplings unnormalized),
     then the modules of emit_col. Returns the files written and the exact data."""
@@ -587,15 +758,269 @@ def emit_exact(path, name, outdir, after=None):
     return written + emit_col(Pd, name, outdir), X, Pd
 
 
+def emit_exact_product(path, name, base_name, outdir, after=None, work=False):
+    """A product G x C_i ("parity_product_of") whose base G is a table of tools/exact_double.py (as I_h of I): the
+    irreps are the exact ones of G times the parity, equal to the table, the couplings are the unnormalized
+    couplings c0 of G (the same scale as the data module Tab<base_name>Data); that the irreps are unitary
+    homomorphisms with orthonormal characters and the couplings intertwine them is checked by the kernel; the Data and Rep modules of gen_lean_tabq.emit (iso=False) define them as the couplings
+    `TabCertQ.<base_name>.c...`. No 6-Gamma modules: the recouplings and the pentagon are those of G."""
+    import exact_double as XD
+    import lftab as L
+    t = L.load(path)
+    par = t["group"].get("parity_product_of")
+    G.need(par, f"{path} is not a parity product")
+    bpath = os.path.join(os.path.dirname(path), par + ".json")
+    X = XD.exact(bpath)
+    X["src"] = par + ".json"
+    Pd = prepare_exact(X)
+    Sr = Pd["S"]
+    irr = t["irreps"]
+    labels = [r["label"] for r in irr]
+    ix = {s: i for i, s in enumerate(labels)}
+    dim = [r["dim"] for r in irr]
+    n = t["group"]["order"]
+    mul = t["_mul"]
+    # the element g is (g mod n0, the inversion if g >= n0), and the irrep x_g, x_u is x0 times 1 or the sign
+    n0, mul0, bl0 = X["n"], X["mul"], X["labels"]
+    G.need(n == 2 * n0 and all(mul[g][h] == mul0[g % n0][h % n0] + n0 * ((g >= n0) != (h >= n0))
+                               for g in range(n) for h in range(n)), "the group is the product with C_i")
+    par0 = {L.parity_label(s, p): (b, p) for b, s in enumerate(bl0) for p in "gu"}
+    G.need(sorted(par0) == sorted(labels), "the irreps are those of the product")
+    rep = []
+    for x in range(len(irr)):
+        b, p = par0[labels[x]]
+        rep.append([[[(-v if p == "u" and g >= n0 else v) for v in row] for row in X["rep"][b][g % n0]]
+                    for g in range(n)])
+        for g in range(n):
+            G.need(G.close(rep[x][g], irr[x]["matrices"][g]), f"irrep {labels[x]} g{g}: not that of the base")
+    G.need(sum(d * d for d in dim) == n, "sum of dim^2")
+    bl = X["labels"]
+    mulp = {("g", "g"): "g", ("g", "u"): "u", ("u", "g"): "u", ("u", "u"): "g"}
+    cg, cgref = {}, {}
+    for (bx, by, bz), Cs in Pd["C"].items():
+        for p in "gu":
+            for q in "gu":
+                lab = (L.parity_label(bl[bx], p), L.parity_label(bl[by], q), L.parity_label(bl[bz], mulp[(p, q)]))
+                if not all(v in ix for v in lab):
+                    continue
+                x, y, z = (ix[v] for v in lab)
+                Bs = [[[v.scale(Fr(1, Sr)) for v in row] for row in Cm] for Cm in Cs]
+                cg[(x, y, z)] = Bs
+                cgref[(x, y, z)] = (bl[bx], bl[by], bl[bz])
+    D = dict(labels=labels, dim=dim, n=n, mul=mul, rep=rep, cg=cg, six=[], src=os.path.basename(path), S=Sr,
+             cgref=cgref, base=dict(name=base_name, src=par + ".json", ix={s: i for i, s in enumerate(bl)}))
+    G.need(Sr % G.scale_of(D) == 0, "scale")
+    return split_cg(G.emit(D, name, outdir, after, iso=False), name, outdir, dim if work else None)
+
+
+CGFILE = 52          # couplings x (x) y -> z per file of split_cg
+
+
+CGWORK = 90000       # with `dim`: the work of one file, about 5 min and 6 GB (I_h*: 13 min and 9 GB without it)
+
+
+def cg_work(block, dim):
+    """The products of the checks of one theorem `cg_<x>_<y>_<z>`, (dx dy)^2 dz for every coupling."""
+    import re
+    x, y, z = map(int, re.match(r"theorem cg_(\d+)_(\d+)_(\d+)", block[0]).groups())
+    return "\n".join(block).count("by decide +kernel") * (dim[x] * dim[y]) ** 2 * dim[z]
+
+
+def split_cg(written, name, outdir, dim=None):
+    """Move the theorems `cg_<x>_<y>_<z>` of Tab<Name>Rep.lean into the modules Tab<Name>Cg<k>.lean, CGFILE each: in
+    one file the memory of the kernel checks adds up (I_h: 260 couplings, 30 min, 10 GB). With the dimensions `dim` a
+    file also ends when its work reaches CGWORK."""
+    rep = os.path.join(outdir, f"Tab{name}Rep.lean")
+    lines = open(rep, encoding="utf-8").read().split("\n")
+    i0 = next(i for i, ln in enumerate(lines) if ln.startswith("theorem cg_"))
+    i1 = next(i for i, ln in enumerate(lines) if ln.startswith("end TabCertQ."))
+    starts = [i for i in range(i0, i1) if lines[i].startswith("theorem cg_")] + [i1]
+    blocks = [lines[a:b] for a, b in zip(starts, starts[1:])]
+    while blocks[-1] and not blocks[-1][-1]:
+        blocks[-1].pop()
+    ns = f"TabCertQ.{name}"
+    out = {f"Tab{name}Rep.lean": lines[:i0] + lines[i1:]}
+    prev = f"Tab{name}Rep"
+    parts, work = [[]], 0
+    for b in blocks:
+        w = cg_work(b, dim) if dim else 0
+        if len(parts[-1]) == CGFILE or (parts[-1] and dim and work + w > CGWORK):
+            parts.append([])
+            work = 0
+        parts[-1].append(b)
+        work += w
+    for k, part in enumerate(parts):
+        mod = f"Tab{name}Cg{k}"
+        body = [ln for b in part for ln in b]
+        out[mod + ".lean"] = [f"import LeanFS.{prev}", "", "/-!",
+                              f"# The couplings of `{name}` intertwine, part {k} (generated)", "",
+                              "Generated by `tools/gen_lean_col.py`; do not edit. See `Tab" + name + "Rep`; the theorems",
+                              "`cg_<x>_<y>_<z>` are split into files to keep the memory of one module small.", "-/", "",
+                              f"namespace {ns}", "", "open TabCertQ", "", "set_option maxRecDepth 100000", ""] + body + [
+                                  "", f"end {ns}"]
+        prev = mod
+    res = [w for w in written if w[0] != f"Tab{name}Rep.lean"]
+    for fn, ls in out.items():
+        txt = "\n".join(ls).rstrip("\n") + "\n"
+        with open(os.path.join(outdir, fn), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(txt)
+        res.append((fn, txt.count("\n")))
+    return res
+
+
+ROWFILE = 80         # kernel checks of rows of the irreps per file of split_rows
+
+
+def split_rows(written, name, outdir):
+    """Move the theorems `words`, `id_<x>`, `rep_<x>...` of Tab<Name>Rep.lean into the modules Tab<Name>Rows<k>.lean,
+    about ROWFILE kernel checks each (I_h*: 406 checks, too much memory for one file)."""
+    import re
+    rep = os.path.join(outdir, f"Tab{name}Rep.lean")
+    txt = open(rep, encoding="utf-8").read()
+    i0 = txt.index("/-- The words of the elements")
+    i1 = min(m.start() for m in re.finditer(r"(?m)^(/--|theorem|def) ", txt)
+             if m.start() > i0 and not re.match(r"(/-- The words of the el|theorem (words|id_\d+|rep_\d+\w*) )", txt[m.start():]))
+    items = re.split(r"(?m)^(?=theorem (?:id_|rep_))", txt[i0:i1])
+    ns = f"TabCertQ.{name}"
+    out, cur, k, cnt, prev = [], [], 0, 0, f"Tab{name}Data"
+
+    def flush():
+        nonlocal cur, cnt, k, prev
+        mod = f"Tab{name}Rows{k}"
+        body = "".join(cur).rstrip("\n")
+        s = "\n".join([f"import LeanFS.{prev}", "", "/-!", f"# The irreps of `{name}` are unitary homomorphisms, part {k} "
+                       "(generated)", "", "Generated by `tools/gen_lean_col.py`; do not edit. See `Tab" + name + "Rep`; the",
+                       "theorems are split into files to keep the memory of one module small.", "-/", "", f"namespace {ns}",
+                       "", "open TabCertQ", "", "set_option maxRecDepth 100000", "", body, "", f"end {ns}", ""])
+        with open(os.path.join(outdir, mod + ".lean"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(s)
+        out.append((mod + ".lean", s.count("\n")))
+        prev, cur, cnt, k = mod, [], 0, k + 1
+    for it in items:
+        c = it.count("decide +kernel")
+        if cur and cnt + c > ROWFILE:
+            flush()
+        cur.append(it)
+        cnt += c
+    flush()
+    txt = txt[:i0] + txt[i1:]
+    a = f"import LeanFS.Tab{name}Data\n"
+    G.need(txt.count(a) == 1, "import of the data")
+    txt = txt.replace(a, f"import LeanFS.{prev}\n")
+    with open(rep, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(txt)
+    return [w for w in written if w[0] != f"Tab{name}Rep.lean"] + out + [(f"Tab{name}Rep.lean", txt.count("\n"))]
+
+
+def emit_mod(path, name, outdir, after=None):
+    """`emit_exact` with the checks by residues (--mod), the couplings in files of their own."""
+    written, X, Pd = emit_exact(path, name, outdir, after)
+    return to_mod(split_cg_before(written, name, outdir), name, outdir), X, Pd
+
+
+def big_data(written, name, outdir):
+    """The data module of a product of order 240: no compiled code (the kernel needs none, and the compiler runs out
+    of time on the tables), and more heartbeats to elaborate the 6 x 6 irreps."""
+    import re
+    p = os.path.join(outdir, f"Tab{name}Data.lean")
+    txt = open(p, encoding="utf-8").read()
+    a = "set_option maxRecDepth 100000" + chr(10)
+    G.need(txt.count(a) == 1, "options of the data")
+    txt = txt.replace(a, a + "set_option maxHeartbeats 4000000" + chr(10))
+    txt = re.sub(r"(?m)^def (?!P |H )", "noncomputable def ", txt)
+    with open(p, "w", encoding="utf-8", newline=chr(10)) as fh:
+        fh.write(txt)
+    return [(f, txt.count(chr(10)) if f == f"Tab{name}Data.lean" else k) for f, k in written]
+
+
+WORDROWS = 30        # rows of the check of the words in one declaration (LeanFS/TabWords.lean)
+
+
+def edit(written, outdir, fn, f):
+    """Rewrite one file with f, and its number of lines."""
+    p = os.path.join(outdir, fn)
+    with open(p, encoding="utf-8") as fh:
+        txt = f(fh.read())
+    with open(p, "w", encoding="utf-8", newline=chr(10)) as fh:
+        fh.write(txt)
+    return [(g, txt.count(chr(10)) if g == fn else k) for g, k in written]
+
+
+def split_words(written, name, outdir):
+    """The check of the words of the elements in ranges of rows: in one declaration 20 GB for 240 elements."""
+    import re
+
+    def f(txt):
+        n = int(re.search(r"repGenRow \d+ mul gS r0\) (\d+) 0 = true", txt).group(1))
+        a = "theorem words : wordCheck mul gE gS gPred gIdx gRk = true := by decide +kernel" + chr(10)
+        G.need(txt.count(a) == 1 and n % WORDROWS == 0, "the theorem words")
+        st = list(range(0, n, WORDROWS))
+        th = [f"theorem words_{i} : allFrom (wordRow mul gE gS gPred gIdx gRk) {WORDROWS} {i} = true := by decide +kernel"
+              for i in st]
+        e = f"words_{st[-1]}"
+        for i in reversed(st[:-1]):
+            e = f"(allFrom_append (a := {WORDROWS}) (b := {n - i - WORDROWS}) (i := {i}) words_{i}{chr(10)}    {e})"
+        th += ["theorem words : wordCheck mul gE gS gPred gIdx gRk = true :=", f"  words_of_rows {e}", ""]
+        d = "/-- The words of the elements in the generators `gS`. -/" + chr(10)
+        G.need(txt.count(d + a) == 1, "the docstring of words")
+        txt = txt.replace(d + a, chr(10).join(th[:-3] + [d + th[-3]] + th[-2:]))
+        return "import LeanFS.TabWords" + chr(10) + txt
+    return edit(written, outdir, f"Tab{name}Rows0.lean", f)
+
+
+CHIFILE = 9          # rows of the orthogonality of the characters per file
+
+
+def split_chi(written, name, outdir):
+    """Move the theorems `chi_row_<x>` of Tab<Name>Rep.lean into the modules Tab<Name>Chi<k>.lean, CHIFILE each."""
+    import re
+    rows = []
+
+    def f(txt):
+        imp = re.findall(rf"(?m)^import LeanFS\.(Tab{name}Rows\d+)$", txt)
+        rows.extend(re.findall(r"(?m)^theorem chi_row_.*\n", txt))
+        G.need(len(imp) == 1 and rows, "the rows of the characters")
+        prev = imp[0]
+        for k in range(0, len(rows), CHIFILE):
+            mod = f"Tab{name}Chi{k // CHIFILE}"
+            s = chr(10).join([f"import LeanFS.TabChiRow", f"import LeanFS.{prev}", "", "/-!",
+                              f"# The characters of `{name}` are orthogonal, part {k // CHIFILE} (generated)", "",
+                              "Generated by `tools/gen_lean_col.py`; do not edit. See `Tab" + name + "Rep`; the theorems are split",
+                              "into files to keep the memory of one module small.", "-/", "", f"namespace TabCertQ.{name}", "",
+                              "open TabCertQ", "", "set_option maxRecDepth 100000", "",
+                              "".join(rows[k:k + CHIFILE]), f"end TabCertQ.{name}", ""])
+            with open(os.path.join(outdir, mod + ".lean"), "w", encoding="utf-8", newline=chr(10)) as fh:
+                fh.write(s)
+            new.append((mod + ".lean", s.count(chr(10))))
+            prev = mod
+        for r in rows:
+            txt = txt.replace(r, "")
+        return txt.replace(f"import LeanFS.{imp[0]}" + chr(10), f"import LeanFS.{prev}" + chr(10))
+    new = []
+    written = edit(written, outdir, f"Tab{name}Rep.lean", f)
+    return [w for w in written if w[0] != f"Tab{name}Rep.lean"] + new + [w for w in written if w[0] == f"Tab{name}Rep.lean"]
+
+
+def emit_mod_product(path, name, base_name, outdir, after=None):
+    """`emit_exact_product` with the checks by residues (--mod), the irreps and the characters in files of their own."""
+    written = to_mod(emit_exact_product(path, name, base_name, outdir, after, work=True), name, outdir)
+    return split_chi(split_words(split_rows(big_data(written, name, outdir), name, outdir), name, outdir), name, outdir)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     path, name = args[0], args[1]
     outdir = args[2] if len(args) > 2 else os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "LeanFS")
     after = next((a[len("--after="):] for a in sys.argv[1:] if a.startswith("--after=")), None)
+    parof = next((a[len("--parity-of="):] for a in sys.argv[1:] if a.startswith("--parity-of=")), None)
     try:
-        if "--exact" in sys.argv:
-            written = emit_exact(path, name, outdir, after)[0]
+        if "--exact" in sys.argv and parof:
+            f = emit_mod_product if "--mod" in sys.argv else emit_exact_product
+            written = f(path, name, parof, outdir, after)
+        elif "--exact" in sys.argv:
+            f = emit_mod if "--mod" in sys.argv else emit_exact
+            written = f(path, name, outdir, after)[0]
         else:
             D = G.build(path, pentagon_check=False)
             D["src"] = os.path.basename(path)

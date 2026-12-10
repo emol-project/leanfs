@@ -74,9 +74,12 @@ Three independent layers, in increasing strength:
    five-fold groups in `ℤ[√2, √5, √(10 + 2√5), i]`, since `sin 72° = √(10 + 2√5)/4`, and for `D₄d*` in `ℤ[√2, √(2 + √2), i]`), and the
    6-Γ satisfy the pentagon (Biedenharn–Elliott) identity. (For a product `G × Cᵢ` the file stores the irreps; its
    couplings and 6-Γ are those of `G`, with the parities multiplied: the kernel checks its irreps and that the
-   couplings of `G` couple them, and its 6-Γ and pentagon are those of `G`.) The icosahedral tables (`I`, `I_h`,
-   `I*`, `I_h*`), the linear ones (`C∞v`, `D∞h`), the shells and the operator tables are checked in Python only
-   (layer 1; `I*` is in addition rebuilt in exact arithmetic).
+   couplings of `G` couple them, and its 6-Γ and pentagon are those of `G`.) The icosahedral groups `I`, `I_h`, `I*`, `I_h*` are certified
+   with their couplings in unnormalized form (their norms `√ν`, such as `√(4/3)`, `√(43/32)`, `√(2 + 2√5/3)`, leave every field used here): the kernel checks the couplings `c0` (intertwining), their partners `c0/ν` (orthogonal), the recouplings of the unnormalized trees and the pentagon; that the table is `c0/√ν`, `F0/√(λμ)` is checked in Python (`tools/exact_double.py`). For the linear groups `C∞v`, `D∞h` and their double groups the JSON
+   files list the matrices of a finite group that stands for them (`C₂₅ᵥ`), but the certificates are about the
+   linear groups themselves: the irreps and couplings for every angle of rotation, the 6-Γ blocks of the file
+   (`Λ ≤ 4`, `Ω ≤ 7/2`), and the pentagon for all labels whose blocks are in the file. The shells and the operator
+   tables are checked in Python only (layer 1).
 3. **The formulas the tables are used in are proved for every phase convention** (Section 4): that cfp give the
    matrix elements of one- and two-body operators, the particle–hole relation, seniority, the 6j/9j recouplings.
 
@@ -149,7 +152,7 @@ to the statements ([MODULE_MAP.md](MODULE_MAP.md) has the full list).
 ## 6. What is not (yet) there
 
 - `⟨l‖Cᵏ‖l′⟩` is an input, not derived (its closed form is standard).
-- The icosahedral and linear tables (`I`, `I_h`, `I*`, `I_h*`, `C∞v`, `D∞h`): Python checks only (Section 2).
+- The 6-Γ of the linear tables (`C∞v`, `D∞h`) stop at `Λ = 4`, `Ω = 7/2` (`LinSix` gives them in closed form for all `Λ`, in the conventions of `LinSys`). The icosahedral tables (`I`, `I_h`, `I*`, `I_h*`) are certified with unnormalized couplings; their normalization is checked in Python.
 - The number of Coulomb parameters in `G′ⁿ`, `I′ⁿ` of `I*` is checked numerically only (for `Uⁿ` of `O*` the count 3
   is proved).
 - States not fixed by seniority (`j ≥ 9/2`, the `f` shell beyond `f³`): Lean treats them as multiplicity labels of

@@ -82,24 +82,28 @@ multiplicity are in `FormD`, `HoleD`, `GramMult`, `TwoBodyM` and the examples. A
 - **Lean.** No `sorry`, no `native_decide`, no `axiom` declarations. `checks/Axioms.lean` prints the axioms of the
   main theorems: `propext`, `Classical.choice`, `Quot.sound` or a subset. `checks/AxiomsTables.lean` does the same for
   `LeanFSTables` (standard axioms only).
-- **Python.** 73 scripts in `checks/` (standard library only) compare the theorems with independent
-  computations (Slater determinants, second quantization, exact rationals) and with published tables; 61 of them
+- **Python.** 76 scripts in `checks/` (standard library only) compare the theorems with independent
+  computations (Slater determinants, second quantization, exact rationals) and with published tables; 64 of them
   also run a control, a value changed on purpose that must fail. List and results: [CHECKS.md](CHECKS.md).
 - **What rests on reading.** That the Lean definitions say what the documentation says; see "Use of AI" in the
   README. The modules of Section 3 are the place to check this.
 
 Build: `lake build`, `lake env lean checks/Axioms.lean`, `sh checks/run_all.sh`; the certificates:
-`lake build LeanFSTables` (about four hours as the sum over the modules, up to 7 GB for one module). See the README.
+`lake build LeanFSTables` (about eight hours as the sum over the modules, up to 9 GB for one module). See the README.
 
 ## 5. Not yet done
 
 - `⟨l‖Cᵏ‖l'⟩` (spherical harmonics) is an input, not derived: its closed form `(-1)ˡ √((2l+1)(2l'+1)) (l k l'; 0 0 0)` is standard, and the molecular double groups have no spherical harmonics; with it, `spin_orbit` gives `⟨j‖Cᵏ‖j'⟩`.
 - The tables of `tables/lf/` for the 32 crystallographic point groups and their double groups and for
-  `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and theirs (irreps, couplings, every 6-Γ block; 74 tables) are checked by the Lean kernel in `LeanFSTables`; those of the icosahedral
-  groups (`I`, `I_h`, `I*`, `I_h*`) and the linear ones are checked in Python only (`tools/lftab.py`, the pentagon
-  included; the `I*` table is also rebuilt exactly, `check_exact_istar.py`, but its numbers are too slow for the
-  kernel); for all the kernel-certified tables the pentagon is proved
-  (`TabCertQ.OStar.pentagon` and the others, from `PentMat.pentagon`). The 6-Γ of `O*` and `I*` in `tables/*_mult.json` exist only as
+  `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and theirs (irreps, couplings, every 6-Γ block; 74 tables) are checked by the Lean kernel in `LeanFSTables`; `I`, `I_h`, `I*` and `I_h*` as well, with
+  unnormalized couplings (`TabCertQ.I.pentagon`, `TabCertQ.IStar.pentagon` through `TabCol` with partners `c0/ν`; the
+  normalizations `√ν` in Python), the dense numbers of `I*` by residues modulo one large prime with a bound on the
+  sizes (`TabMod.exists_hom`, `TabModW`). The tables of `C∞v`, `C∞v*` are certified for the infinite group
+  `LinMol.axial` (`TabLin`: irreps from weights, `TabLin.intertwines`, `TabCertQ.Cinfv.inequiv`), `D∞h`, `D∞h*` as
+  products with the inversion (`TabLin.Cpl.par`; no modules of their own); their 6-Γ stop at `Λ = 4`, `Ω = 7/2`, and
+  their pentagon is restricted to the labels and trees whose blocks are listed (`TabPent.PentIn`, from
+  `PentMat.pentagonAt`). For all the other kernel-certified tables the pentagon is proved for all labels
+  (`TabCertQ.OStar.pentagon` and the others, from `PentMat.pentagon`). The shells and the operator tables are checked in Python only. The 6-Γ of `O*` and `I*` in `tables/*_mult.json` exist only as
   numerical tables in one gauge (`tables/*_mult.json`); they agree with Butler's tables in the gauge-invariant block norms (`check_butler_ostar.py`, `check_butler_istar.py`; that these are invariant is proved: for unitary changes of all the couplings each block of the 6j keeps its norm and the spectrum of `B Bᴴ`, `RacahGauge.sixj_block_invariant` in `SixJBlock`), not entry by entry (the phases and multiplicity separations differ),
   and their values are not computed in Lean (`O*`, `I*` are systems of couplings, `OStar.msysO`, `IStar.msysI`, so the 6-Γ exist and obey the general theorems, but with labels chosen by existence); the 6-Γ of `D_n*` (`n ≤ 6`) and `T*` agree with Butler's in the same invariants (`check_butler_dt.py`); the 9-Γ are compared with no published table (Butler gives none).
 - The number of parameters of the Coulomb interaction in `G′ⁿ`, `I′ⁿ` (2, 5) is checked numerically only (`check_coulomb_mult.py`); for `Uⁿ` of `O*` the count 3 is proved (`OStar.coulomb_three`, `OStar.gO_indep`), but `⋀² G′ = A + H` and `⋀² I′ = A + G + 2H` are not built in Lean.
