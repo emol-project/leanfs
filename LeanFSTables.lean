@@ -797,6 +797,47 @@ import LeanFS.TabCinfvStarPent1
 import LeanFS.TabCinfvStarPent2
 import LeanFS.TabCinfvStarPent3
 import LeanFS.TabCinfvStarPent
+import LeanFS.TabShell
+import LeanFS.TabShC3vE
+import LeanFS.TabShC4vE
+import LeanFS.TabShC6vE1
+import LeanFS.TabShC6vE2
+import LeanFS.TabShCinfvDelta
+import LeanFS.TabShCinfvPhi
+import LeanFS.TabShCinfvPi
+import LeanFS.TabShD2dE
+import LeanFS.TabShD3hEp
+import LeanFS.TabShD3hEpp
+import LeanFS.TabShIT1
+import LeanFS.TabShIT2
+import LeanFS.TabShOE
+import LeanFS.TabShOT1
+import LeanFS.TabShOT2
+import LeanFS.TabShTdE
+import LeanFS.TabShTdT2
+import LeanFS.TabShC2vStarE12
+import LeanFS.TabShC3vStarE12
+import LeanFS.TabShC4vStarE12
+import LeanFS.TabShC4vStarE32
+import LeanFS.TabShC6vStarE12
+import LeanFS.TabShC6vStarE32
+import LeanFS.TabShC6vStarE52
+import LeanFS.TabShCinfvStarE12
+import LeanFS.TabShCinfvStarE32
+import LeanFS.TabShD2dStarE12
+import LeanFS.TabShD2dStarE32
+import LeanFS.TabShD3hStarE12
+import LeanFS.TabShD3hStarE32
+import LeanFS.TabShD3hStarE52
+import LeanFS.TabShIStarE12
+import LeanFS.TabShIStarE72
+import LeanFS.TabShIStarG32
+import LeanFS.TabShOStarE12
+import LeanFS.TabShOStarE52
+import LeanFS.TabShOStarG32
+import LeanFS.TabShTdStarE12
+import LeanFS.TabShTdStarE52
+import LeanFS.TabShTdStarG32
 
 /-!
 # Kernel certificates of the coupling tables
@@ -841,6 +882,11 @@ which respects the weights and commutes with one perpendicular axis commutes wit
 kernel checks the finite part. `D∞h` is the product with the inversion (`TabLin.Cpl.par`, `par_schur_ne`). The 6-Γ
 stop at `Λ = 4`, `Ω = 7/2`, so the pentagon (`TabCertQ.Cinfv.pentagon`) is for all labels and trees whose blocks are
 in the table (`TabPent.PentIn`, from `PentPart`, `TabPentPart`).
+
+The cfp of 40 of the 43 shells `shell_*`, `spinorshell_*` (`TabSh*`, from `tools/gen_lean_shell.py`): the matrices of the
+creation operators made from the cfp, the couplings of the group and the spin satisfy the anticommutation relations
+(checked by the kernel, `TabShell`), so in every Fock space they are the matrix elements between orthonormal states
+(`TabShell.<shell>.main`, from `CfpCar`). Left are `G`, `H` of `I` and `I5/2` of `I*`, whose norms leave the ring.
 
 They are a library of their own, not imported by `LeanFS.lean` and not built by `lake build`: they take about
 eight hours (the sum over the modules, built one at a time) and up to 9 GB for one module. Build them with `lake build LeanFSTables`; their axioms are printed by `checks/AxiomsTables.lean`.

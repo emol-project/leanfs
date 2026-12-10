@@ -5,11 +5,11 @@ ORCID [0009-0004-7674-5540](https://orcid.org/0009-0004-7674-5540)) and
 Takeshi Noro (Independent Researcher, Sapporo, Hokkaido, Japan;
 ORCID [0009-0005-5486-0350](https://orcid.org/0009-0005-5486-0350)).
 
-**Version 1.9.0** (2026-12-10). Lean 4 with Mathlib
+**Version 1.10.0** (2026-12-10). Lean 4 with Mathlib
 (`lean-toolchain`, `lakefile.toml`). License: Apache-2.0 (`LICENSE`).
-About 65,000 lines in 251 files (250 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
+About 65,000 lines in 253 files (252 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`), see `checks/Axioms.lean`. The kernel certificates of the tables of
-`tables/lf/` (`LeanFSTables`, not built by default, see Build) are another 746,400 lines in 804 files, mostly generated.
+`tables/lf/` (`LeanFSTables`, not built by default, see Build) are another 753,200 lines in 845 files, mostly generated.
 
 Phase conventions are the most common source of errors in the algebra of configuration state functions (CSFs):
 signs of coefficients of fractional parentage (cfp), particle–hole conjugation, the order of couplings, the
@@ -22,7 +22,7 @@ the point groups, the double groups and the linear groups in one JSON format tha
 | For atomic and molecular physicists, quantum chemists, code developers | For formal mathematicians and Lean users |
 |---|---|
 | **No Lean needed.** The tables of `tables/lf/`: irreps, coupling coefficients and 6-Γ of the point groups, the double groups (spin-orbitals, real form under time reversal) and the linear groups; cfp of molecular shells (`π`, `e`, `t₂`, …) and spinor shells (`E1/2`, `G3/2`, …); unit double tensors for crystal field and spin–orbit. One reader in Python, standard library only. | The convention-independent Racah–Wigner algebra of corepresentations (antilinear elements, commutants `D ∈ {ℝ, ℂ, ℍ}`): conventions as gauges, the 6-Γ as the associator, cfp and particle–hole relations, Howe duality for seniority, SU(2), point and double groups, Racah's `G₂ ⊂ SO(7)`. About 65,000 lines, no `sorry`, standard axioms only. |
-| How the tables compare with Koster, Griffith, Damhus–Harnung–Schäffer, Butler, Piepho–Schatz, Edmonds, Racah: what agrees, through which invariant, and where the books differ from each other (for example the `tan θ = 2` rotation between multiplicity separations of `O*`, a misprint in Butler). | Kernel certificates of thirteen double-group tables (every irrep, coupling and 6-Γ block exact, and the pentagon), and 71 numerical checks against independent computations and published tables. |
+| How the tables compare with Koster, Griffith, Damhus–Harnung–Schäffer, Butler, Piepho–Schatz, Edmonds, Racah: what agrees, through which invariant, and where the books differ from each other (for example the `tan θ = 2` rotation between multiplicity separations of `O*`, a misprint in Butler). | Kernel certificates of all 82 group tables (irreps, couplings, 6-Γ, the pentagon) and of the cfp of 40 of the 43 shells, and 78 numerical checks against independent computations and published tables. |
 | → [**docs/GUIDE_PHYSICS.md**](docs/GUIDE_PHYSICS.md) | → [**docs/GUIDE_FORMAL.md**](docs/GUIDE_FORMAL.md) |
 
 ## Quick start
@@ -50,6 +50,10 @@ as `python3 checks/check_example.py`. Build the Lean library: see [Build](#build
   field used here; the normalization is checked in Python). The linear groups `C∞v`, `D∞h` and their double groups
   are certified as the infinite groups they are (all rotations about the axis), with the pentagon for the labels of
   their 6-Γ (`Λ ≤ 4`, `Ω ≤ 7/2`).
+- **The cfp of 40 of the 43 shells** are certified by the kernel too: with the couplings they give matrix elements of
+  `a⁺` that satisfy the anticommutation relations, hence are those between orthonormal states of the Fock space
+  (`CfpCar`, `TabShell.<shell>.main`). For the shells `g`, `h` of `I` and `I5/2` of `I*`, and for the operator tables,
+  the checks are in Python only.
 - **The formulas** the tables enter (cfp → matrix elements of one- and two-body operators, particle–hole,
   seniority, 6j/9j recoupling) are **proved in Lean for every convention**.
 - The tables are in one convention; books use others. Comparisons with the literature are made through

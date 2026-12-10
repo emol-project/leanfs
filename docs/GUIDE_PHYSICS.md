@@ -78,8 +78,11 @@ Three independent layers, in increasing strength:
    with their couplings in unnormalized form (their norms `√ν`, such as `√(4/3)`, `√(43/32)`, `√(2 + 2√5/3)`, leave every field used here): the kernel checks the couplings `c0` (intertwining), their partners `c0/ν` (orthogonal), the recouplings of the unnormalized trees and the pentagon; that the table is `c0/√ν`, `F0/√(λμ)` is checked in Python (`tools/exact_double.py`). For the linear groups `C∞v`, `D∞h` and their double groups the JSON
    files list the matrices of a finite group that stands for them (`C₂₅ᵥ`), but the certificates are about the
    linear groups themselves: the irreps and couplings for every angle of rotation, the 6-Γ blocks of the file
-   (`Λ ≤ 4`, `Ω ≤ 7/2`), and the pentagon for all labels whose blocks are in the file. The shells and the operator
-   tables are checked in Python only (layer 1).
+   (`Λ ≤ 4`, `Ω ≤ 7/2`), and the pentagon for all labels whose blocks are in the file. For the cfp of 40 of the 43
+   shells the kernel checks that the matrices of `a⁺` made from the cfp, the couplings and the spin satisfy the
+   anticommutation relations; then they are the matrix elements between orthonormal states of the Fock space
+   (`CfpCar`, `TabShell.<shell>.main`). That these states have the irrep and seniority of their labels is
+   checked in Python, as are the shells `g`, `h` of `I` and `I5/2` of `I*` and the operator tables (layer 1).
 3. **The formulas the tables are used in are proved for every phase convention** (Section 4): that cfp give the
    matrix elements of one- and two-body operators, the particle–hole relation, seniority, the 6j/9j recouplings.
 

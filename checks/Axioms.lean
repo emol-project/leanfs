@@ -985,3 +985,10 @@ import LeanFS
 #print axioms TabCol.TabC.isSix
 #print axioms TabCol.TabC.pentagon
 #print axioms TabCertQ.sixZ_of_rows
+#print axioms CfpCar.create
+#print axioms CfpCar.annih
+#print axioms CfpCar.orthonormal
+#print axioms CfpCar.matrix_element
+#print axioms CfpCar.covariant
+#print axioms CfpCar.crC_car
+#print axioms CfpCar.fock
