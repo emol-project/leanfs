@@ -1,21 +1,18 @@
 # LeanFS: convention-independent Racah–Wigner algebra with time reversal for atomic and molecular CSFs, in Lean 4
 
-**Authors:** Hiroaki Honda (corresponding author; Independent Researcher, Kashiwa, Chiba, Japan;
-ORCID [0009-0004-7674-5540](https://orcid.org/0009-0004-7674-5540)) and
-Takeshi Noro (Independent Researcher, Sapporo, Hokkaido, Japan;
-ORCID [0009-0005-5486-0350](https://orcid.org/0009-0005-5486-0350)).
-
-**Version 1.12.0** (2026-12-10). Lean 4 with Mathlib
-(`lean-toolchain`, `lakefile.toml`). License: Apache-2.0 (`LICENSE`).
-About 65,000 lines in 253 files (252 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
-(`propext`, `Classical.choice`, `Quot.sound`), see `checks/Axioms.lean`. The kernel certificates of the tables of
-`tables/lf/` (`LeanFSTables`, not built by default, see Build) are another 1,394,000 lines in 1,059 files, mostly generated.
+*LeanFS* — **Lean for Fermion Symmetry**, on the Fock space of the electrons (hence also *F*ock *S*pace).
 
 Phase conventions are the most common source of errors in the algebra of configuration state functions (CSFs):
 signs of coefficients of fractional parentage (cfp), particle–hole conjugation, the order of couplings, the
 multiplicity separations of the point and double groups. LeanFS proves this algebra **for every convention at once**
 in Lean 4, with time reversal throughout, and ships **verified tables** of coupling coefficients, 6-Γ and cfp for
 the point groups, the double groups and the linear groups in one JSON format that any program can read.
+
+**Version 1.12.0** (2026-12-10). Lean 4 with Mathlib
+(`lean-toolchain`, `lakefile.toml`). License: Apache-2.0 (`LICENSE`).
+About 65,000 lines in 253 files (252 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
+(`propext`, `Classical.choice`, `Quot.sound`), see `checks/Axioms.lean`. The kernel certificates of the tables of
+`tables/lf/` (`LeanFSTables`, not built by default, see Build) are another 1,394,000 lines in 1,059 files, mostly generated.
 
 ## Two ways in
 
@@ -135,3 +132,10 @@ v1.6.0 is [10.5281/zenodo.24991935](https://doi.org/10.5281/zenodo.24991935),
 v1.6.1 is [10.5281/zenodo.24995158](https://doi.org/10.5281/zenodo.24995158),
 v1.7.0 is [10.5281/zenodo.25010499](https://doi.org/10.5281/zenodo.25010499),
 v1.8.0 is [10.5281/zenodo.25014257](https://doi.org/10.5281/zenodo.25014257).
+
+## Authors
+
+Hiroaki Honda (Independent Researcher, Kashiwa, Chiba, Japan;
+ORCID [0009-0004-7674-5540](https://orcid.org/0009-0004-7674-5540)) and
+Takeshi Noro (Independent Researcher, Sapporo, Hokkaido, Japan;
+ORCID [0009-0005-5486-0350](https://orcid.org/0009-0005-5486-0350)).
