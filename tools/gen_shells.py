@@ -31,6 +31,13 @@ import lftab as L  # noqa: E402
 
 SHELLS = ["Cinfv:Pi", "Cinfv:Delta", "Cinfv:Phi", "C3v:E", "C4v:E", "C6v:E1", "C6v:E2", "D3h:E'", 'D3h:E"',
           "D2d:E", "Td:E", "Td:T2", "O:E", "O:T1", "O:T2", "I:T1", "I:T2", "I:G", "I:H"]
+# shells with irrational squares: no fraction may be guessed from a float, tools/hpshell.py gives the exact strings
+HP_SHELLS = ("I:G", "I:H")
+ONE = 1.0                                 # hpshell.py runs this file on its own numbers, through ONE and re_
+
+
+def re_(x):
+    return complex(x).real
 
 
 def popcount(x):
@@ -253,8 +260,8 @@ def build(group, gamma, with_states=False):
             for x in dets:
                 pass
             # rows of S+ and P: the coordinates of S+ e_j, P e_j
-            colsS = [apply_op(Sp, {x: 1.0}) for x in dets]
-            colsP = [apply_op(Pm, {x: 1.0}) for x in dets]
+            colsS = [apply_op(Sp, {x: ONE}) for x in dets]
+            colsP = [apply_op(Pm, {x: ONE}) for x in dets]
             keysS = sorted({k for c in colsS for k in c})
             keysP = sorted({k for c in colsP for k in c})
             rows = [[c.get(k, 0.0) for c in colsS] for k in keysS] + [[c.get(k, 0.0) for c in colsP] for k in keysP]
@@ -313,6 +320,7 @@ def build(group, gamma, with_states=False):
     # cfp
     cg = sh.t["_cg"]
     cfp = []
+    ssq = (lambda R: None) if f"{group}:{gamma}" in HP_SHELLS else L.ssq
     worst = 0.0
     for n in range(1, 2 * d + 1):
         for clab, cc, (nu, nd) in states[n]:
@@ -337,18 +345,18 @@ def build(group, gamma, with_states=False):
                             me[(k, k0, i)] = dot(cc[k], img)
                 Rs = []
                 for B in Bs:
-                    s = sum(complex(B[k0 * d + i][k]).real * me[(k, k0, i)]
+                    s = sum(re_(B[k0 * d + i][k]) * me[(k, k0, i)]
                             for k in range(dG) for k0 in range(dG0) for i in range(d))
                     Rs.append(s / (dG * spin))
                 # reconstruction (Wigner-Eckart)
                 for (k, k0, i), val in me.items():
-                    rec = spin * sum(complex(B[k0 * d + i][k]).real * R for B, R in zip(Bs, Rs))
+                    rec = spin * sum(re_(B[k0 * d + i][k]) * R for B, R in zip(Bs, Rs))
                     worst = max(worst, abs(rec - val))
                 for r, R in enumerate(Rs):
                     tot += R * R
                     if abs(R) > 1e-12:
                         cfp.append({"n": n, "child": list(clab), "parent": list(plab), "r": r,
-                                    "value": round(R, 13), "value_ssq": L.ssq(R)})
+                                    "value": round(R, 13), "value_ssq": ssq(R)})
             assert abs(tot - n) < 1e-8, (group, gamma, n, clab, tot)
     assert worst < 1e-9, (group, gamma, worst)
     st = {str(n): [list(lab) for lab, _, _ in states[n]] for n in sorted(states)}
@@ -372,6 +380,9 @@ def main(args):
     for s in todo:
         g, x = s.split(":", 1)
         t = build(g, x)
+        if s in HP_SHELLS:
+            import hpshell
+            hpshell.fill(t)
         fn = x.replace("'", "p").replace('"', "pp")
         path = os.path.join(ROOT, "tables", "lf", f"shell_{g}_{fn}.json")
         L.dump(t, path)

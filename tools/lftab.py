@@ -9,7 +9,8 @@ A table is one JSON file. Every file has
 
 Numbers. A complex number is [re, im]; a real number may be a plain float. Every matrix is a list of rows.
 Where a real value v has v^2 = p/q for small p, q, the table may carry the exact value as the string
-"p/q" or "-p/q" (the signed square: v = sign * sqrt(p/q)), in a parallel field named "<field>_ssq";
+"p/q" or "-p/q" (the signed square: v = sign * sqrt(p/q)), in a parallel field named "<field>_ssq" (null where the
+square is not such a fraction);
 `verify` checks it against the float.
 
 kind "group" (a finite group G given inside SU(2) x {E, I}: elements (U, parity)):
@@ -89,7 +90,10 @@ def enc_mat(M, digits=13):
 
 
 def ssq(v, maxden=100000):
-    """The signed square 'p/q' of a real v with v^2 = p/q (q <= maxden), else None."""
+    """The signed square 'p/q' of a real v with v^2 = p/q (q <= maxden), else None.
+
+    A guess from a float: only for tables whose squares are all rational. An irrational square can pass as a wrong
+    fraction; such shells take their strings from tools/hpshell.py (checks/check_exact_squares.py)."""
     v = complex(v)
     if abs(v.imag) > TOL:
         return None

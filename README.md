@@ -19,7 +19,7 @@ About 65,000 lines in 253 files (252 modules and `LeanFS.lean`), no `sorry`; the
 | For atomic and molecular physicists, quantum chemists, code developers | For formal mathematicians and Lean users |
 |---|---|
 | **No Lean needed.** The tables of `tables/lf/`: irreps, coupling coefficients and 6-Γ of the point groups, the double groups (spin-orbitals, real form under time reversal) and the linear groups; cfp of molecular shells (`π`, `e`, `t₂`, …) and spinor shells (`E1/2`, `G3/2`, …); unit double tensors for crystal field and spin–orbit. One reader in Python, standard library only. | The convention-independent Racah–Wigner algebra of corepresentations (antilinear elements, commutants `D ∈ {ℝ, ℂ, ℍ}`): conventions as gauges, the 6-Γ as the associator, cfp and particle–hole relations, Howe duality for seniority, SU(2), point and double groups, Racah's `G₂ ⊂ SO(7)`. About 65,000 lines, no `sorry`, standard axioms only. |
-| How the tables compare with Koster, Griffith, Damhus–Harnung–Schäffer, Butler, Piepho–Schatz, Edmonds, Racah: what agrees, through which invariant, and where the books differ from each other (for example the `tan θ = 2` rotation between multiplicity separations of `O*`, a misprint in Butler). | Kernel certificates of all 104 group tables (irreps, couplings, 6-Γ, the pentagon) and of the cfp of 40 of the 43 shells, and 79 numerical checks against independent computations and published tables. |
+| How the tables compare with Koster, Griffith, Damhus–Harnung–Schäffer, Butler, Piepho–Schatz, Edmonds, Racah: what agrees, through which invariant, and where the books differ from each other (for example the `tan θ = 2` rotation between multiplicity separations of `O*`, a misprint in Butler). | Kernel certificates of all 104 group tables (irreps, couplings, 6-Γ, the pentagon) and of the cfp of 40 of the 43 shells, and 80 numerical checks against independent computations and published tables. |
 | → [**docs/GUIDE_PHYSICS.md**](docs/GUIDE_PHYSICS.md) | → [**docs/GUIDE_FORMAL.md**](docs/GUIDE_FORMAL.md) |
 
 ## Quick start
@@ -40,6 +40,9 @@ as `python3 checks/check_example.py`. Build the Lean library: see [Build](#build
 
 - **Every table** is verified by `tools/lftab.py verify` (unitary irreps, isometric intertwiners, unitary 6-Γ,
   normalized cfp, agreement between tables written by different code).
+- **Correction (2026-12-17).** In the releases v1.5.0 to v1.12.0, 130 exact squares `value_ssq` in three tables of the group
+  `I` (`shell_I_G.json`, `shell_I_H.json`, `optensor_I_G.json`) are wrong; they are `null` here now. The floats `value`,
+  all other tables and the Lean library are not affected. See [GUIDE_PHYSICS.md](docs/GUIDE_PHYSICS.md).
 - **The tables of all 32 crystallographic point groups and of their 32 double groups** (64 tables), and of the
   non-crystallographic molecular groups `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and their double groups (10 tables), are in addition
   **certified by the Lean kernel**, number by number, with the pentagon; so are the icosahedral groups `I`,

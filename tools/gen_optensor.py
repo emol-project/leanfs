@@ -23,6 +23,7 @@ import lftab as L  # noqa: E402
 import gen_shells as GS  # noqa: E402
 
 SHELLS = [s for s in GS.SHELLS if s != "I:H"]
+re_ = GS.re_                              # replaced by hpshell.py
 
 
 def cg_half(sigma, tau, k, mu):
@@ -76,7 +77,7 @@ def build(group, gamma):
         terms = []
         for i in range(d):
             for j in range(d):
-                b = complex(B[i * d + j][q]).real
+                b = re_(B[i * d + j][q])
                 if abs(b) < 1e-15:
                     continue
                 for sg in (0, 1):
@@ -92,6 +93,7 @@ def build(group, gamma):
         return terms
 
     ops = []
+    ssq = (lambda R: None) if f"{group}:{gamma}" in GS.HP_SHELLS else L.ssq
     worst = 0.0
     for n in range(1, 2 * d):
         st = states[n]
@@ -137,11 +139,11 @@ def build(group, gamma):
                                     me[(g, gp, q)] = GS.dot(bcomps[g], img)
                         Rs = []
                         for B in Bs:
-                            s = sum(complex(B[gp * dk + q][g]).real * me[(g, gp, q)]
+                            s = sum(re_(B[gp * dk + q][g]) * me[(g, gp, q)]
                                     for g in range(dG) for gp in range(dims[Gp]) for q in range(dk))
                             Rs.append(s / (dG * csp))
                         for (g, gp, q), val in me.items():
-                            rec = csp * sum(complex(B[gp * dk + q][g]).real * R for B, R in zip(Bs, Rs))
+                            rec = csp * sum(re_(B[gp * dk + q][g]) * R for B, R in zip(Bs, Rs))
                             worst = max(worst, abs(rec - val))
                         # a second check at M = S - 1 (spin Wigner-Eckart), when possible
                         if S2 >= 2 and (Mp2 - 2) in lowered[klab] and abs(((S2 - 2) - (Mp2 - 2)) // 2) <= k:
@@ -153,12 +155,12 @@ def build(group, gamma):
                                     img = GS.apply_op(Wq, lowered[klab][Mk][gp])
                                     for g in range(dG):
                                         val = GS.dot(lowered[blab][Mb][g], img)
-                                        rec = csp2 * sum(complex(B[gp * dk + q][g]).real * R for B, R in zip(Bs, Rs))
+                                        rec = csp2 * sum(re_(B[gp * dk + q][g]) * R for B, R in zip(Bs, Rs))
                                         worst = max(worst, abs(rec - val))
                         for r, R in enumerate(Rs):
                             if abs(R) > 1e-12:
                                 ops.append({"kappa": kap, "c": c, "k": k, "n": n, "bra": list(blab), "ket": list(klab),
-                                            "r": r, "value": round(R, 13), "value_ssq": L.ssq(R)})
+                                            "r": r, "value": round(R, 13), "value_ssq": ssq(R)})
     assert worst < 1e-9, (group, gamma, worst)
     t = {"format": L.FORMAT, "kind": "optensor", "name": f"{group} {gamma} unit double tensors",
          "description": f"reduced elements of W^(kappa k) inside the shell {gamma}^n of {group} "
@@ -176,6 +178,9 @@ def main(args):
     for s in args or SHELLS:
         g, x = s.split(":", 1)
         t = build(g, x)
+        if s in GS.HP_SHELLS:
+            import hpshell
+            hpshell.fill(t)
         fn = x.replace("'", "p").replace('"', "pp")
         path = os.path.join(ROOT, "tables", "lf", f"optensor_{g}_{fn}.json")
         L.dump(t, path)

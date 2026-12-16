@@ -19,7 +19,12 @@ any group the same way. Full description: [`tables/README.md`](../tables/README.
 | One-electron operators in a shell | `optensor_<G>_<irrep>.json` | reduced elements of the unit double tensors `W^(κ k)`: `k = 0` crystal or ligand field, `k = 1` spin–orbit |
 
 Every value is stored as a float and, where it is one, as an exact signed square (`"value_ssq": "-3/2"` means
-`−√(3/2)`).
+`−√(3/2)`). `null` means that the square is not a fraction: in the shells `G`, `H` of `I` it is often `(a + b√5)/c`, and
+only the float is given.
+
+**Correction.** In the releases v1.5.0 to v1.12.0, 130 strings `value_ssq` are wrong: 16 in `shell_I_G.json`, 58 in
+`shell_I_H.json`, 56 in `optensor_I_G.json`. They were fractions guessed from the floats, for squares that contain `√5`.
+They are `null` now. The floats `value` were and are right. A program that used these strings must read the tables again.
 
 ### A worked example
 
