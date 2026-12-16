@@ -8,7 +8,7 @@ multiplicity separations of the point and double groups. LeanFS proves this alge
 in Lean 4, with time reversal throughout, and ships **verified tables** of coupling coefficients, 6-Γ and cfp for
 the point groups, the double groups and the linear groups in one JSON format that any program can read.
 
-**Version 1.12.0** (2026-12-10). Lean 4 with Mathlib
+**Version 1.12.1** (2026-12-17). Lean 4 with Mathlib
 (`lean-toolchain`, `lakefile.toml`). License: Apache-2.0 (`LICENSE`).
 About 65,000 lines in 253 files (252 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`), see `checks/Axioms.lean`. The kernel certificates of the tables of
@@ -134,7 +134,10 @@ v1.5.0 is [10.5281/zenodo.24915006](https://doi.org/10.5281/zenodo.24915006),
 v1.6.0 is [10.5281/zenodo.24991935](https://doi.org/10.5281/zenodo.24991935),
 v1.6.1 is [10.5281/zenodo.24995158](https://doi.org/10.5281/zenodo.24995158),
 v1.7.0 is [10.5281/zenodo.25010499](https://doi.org/10.5281/zenodo.25010499),
-v1.8.0 is [10.5281/zenodo.25014257](https://doi.org/10.5281/zenodo.25014257).
+v1.8.0 is [10.5281/zenodo.25014257](https://doi.org/10.5281/zenodo.25014257),
+v1.9.0 is [10.5281/zenodo.25051324](https://doi.org/10.5281/zenodo.25051324),
+v1.10.0 is [10.5281/zenodo.25051361](https://doi.org/10.5281/zenodo.25051361),
+v1.12.0 is [10.5281/zenodo.25051384](https://doi.org/10.5281/zenodo.25051384).
 
 ## Authors
 
