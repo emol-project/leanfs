@@ -1,0 +1,241 @@
+{
+ "format": "leanfs-table/1",
+ "kind": "rank_O3",
+ "name": "O3",
+ "description": "the axial vector and the tensors of rank 2 of O(3) in the basis r, in the form of the fields \"axial\" and \"tensor2\" of the point-group tables",
+ "convention": "The fields \"axial\" and \"tensor2\" for O(3) (hexpr R41; docs/SHELL_ENGINE.md section 26, item 1), in the form of the\npoint-group tables (section 19.3, 19.5 (b), contract 1.18). Writes tables/lf/rank_O3.json (kind \"rank_O3\"). Standard\nlibrary only.\n\nO(3) is LS.sysO3 in the basis r of section 24, item 1, with the couplings B^t. Its irreps of the space part are the\norbital labels (L, parity); their names here are the spectroscopic letter of L (S P D F G H I K L M N O Q R T U V,\nno J) followed by \"o\" for odd parity: S, So, P, Po, D, Do, ...\n  * \"pseudoscalar\": So (L = 0, odd parity), the character det R;\n  * \"axial\": the polar vector Po (L = 1, odd; the harmonics r of l = 1 in the order z, x, y) times So is the axial\n    vector P (L = 1, even). B^t of Po (x) So -> P is the unit matrix (<1 q 0 0|1 q> = 1 and the factors i^(L mod 2) of\n    t are the same for Po and P), so e_q are the unit vectors in the order (z, x, y), written as 3-vectors (x, y, z):\n    the components of the axial vector are (l_z, l_x, l_y), without a factor i (section 26, item 1);\n  * \"tensor2\": the tensor D (L = 2, even) in the order of r for l = 2 (z2, xz, yz, x2-y2, xy): the 3 x 3 matrices\n    T_q of lfrank.CART2, sum_ab T_(q, ab) n_a n_b = sqrt(2/3) C^2_q(n), C^k_q = sqrt(4 pi/[k]) r_(k, q). \"T_ssq\" gives\n    each entry exactly as a signed square.\nThe fields have the keys of the point-group tables, so a reader of those (\"irrep\", \"polar\", \"polar_copy\", \"e\";\n\"irrep\", \"copy\", \"T\") reads them unchanged. \"irreps\" lists the four labels used, with L and the parity (0 even, 1 odd).",
+ "generator": "tools/gen_rank_o3.py",
+ "lean": [],
+ "contract": "shell-contract/1",
+ "system": "LS.sysO3",
+ "basis": "r (docs/SHELL_ENGINE.md section 24, item 1), couplings B^t",
+ "irreps": [
+  {
+   "label": "So",
+   "L": 0,
+   "parity": 1
+  },
+  {
+   "label": "Po",
+   "L": 1,
+   "parity": 1
+  },
+  {
+   "label": "P",
+   "L": 1,
+   "parity": 0
+  },
+  {
+   "label": "D",
+   "L": 2,
+   "parity": 0
+  }
+ ],
+ "axial": {
+  "pseudoscalar": "So",
+  "components": [
+   {
+    "irrep": "P",
+    "polar": "Po",
+    "polar_copy": 0,
+    "e": [
+     [
+      0.0,
+      0.0,
+      1.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ]
+   }
+  ]
+ },
+ "tensor2": [
+  {
+   "irrep": "D",
+   "copy": 0,
+   "T": [
+    [
+     [
+      -0.4082482904638631,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -0.4082482904638631,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.8164965809277261
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0,
+      0.7071067811865475
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.7071067811865475,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.7071067811865475
+     ],
+     [
+      0.0,
+      0.7071067811865475,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.7071067811865475,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      -0.7071067811865475,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.7071067811865475,
+      0.0
+     ],
+     [
+      0.7071067811865475,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "T_ssq": [
+    [
+     [
+      "-1/6",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "-1/6",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "2/3"
+     ]
+    ],
+    [
+     [
+      "0",
+      "0",
+      "1/2"
+     ],
+     [
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "1/2",
+      "0",
+      "0"
+     ]
+    ],
+    [
+     [
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "1/2"
+     ],
+     [
+      "0",
+      "1/2",
+      "0"
+     ]
+    ],
+    [
+     [
+      "1/2",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "-1/2",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0"
+     ]
+    ],
+    [
+     [
+      "0",
+      "1/2",
+      "0"
+     ],
+     [
+      "1/2",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "0"
+     ]
+    ]
+   ]
+  }
+ ]
+}

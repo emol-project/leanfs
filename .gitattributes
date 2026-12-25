@@ -1,0 +1,3 @@
+# The tables are compared by SHA-256 (tables/shell_contract.json): no conversion of line ends.
+tables/**/*.json -text
+tables/*.json -text

@@ -164,6 +164,25 @@ noncomputable def decompOfA [∀ x, FiniteDimensional ℂ (X x)] [FiniteDimensio
       rw [ht]
       exact e.symm.bijective)
 
+/-- **The couplings of `decompOfA` are the given maps.** -/
+lemma decompOfA_a [∀ x, FiniteDimensional ℂ (X x)] [FiniteDimensional ℂ W] (hτ : Distinct τ)
+    (hc : Function.Injective c) (a : ∀ i, W →ₗ[ℂ] X (c i)) (ha : ∀ i, Comm ω (τ (c i)) (a i)) (h0 : ∀ i, a i ≠ 0)
+    (hdim : ∑ i, Module.finrank ℂ (X (c i)) = Module.finrank ℂ W) (i : I) (w : W) :
+    (decompOfA hτ hc a ha h0 hdim).a (c i) ⟨i, rfl⟩ w = a i w := by
+  unfold decompOfA decompOf
+  dsimp only
+  rw [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  generalize_proofs h0 h1 h2
+  have hw : (LinearEquiv.ofBijective (total fun i =>
+      (LinearEquiv.ofBijective (LinearMap.pi a) h1).symm.toLinearMap ∘ₗ LinearMap.single ℂ (fun i => X (c i)) i) h2)
+      (LinearMap.pi a w) = w := by
+    rw [LinearEquiv.ofBijective_apply, total_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.coe_single, ← map_sum]
+    rw [Finset.univ_sum_single]
+    exact (LinearEquiv.ofBijective (LinearMap.pi a) h1).symm_apply_apply w
+  conv_lhs => rw [← hw, LinearEquiv.symm_apply_apply]
+  rfl
+
 end OfA
 
 end Corep

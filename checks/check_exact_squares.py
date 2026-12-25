@@ -1,5 +1,5 @@
 # The exact strings "value_ssq" of the shells of I whose squares may be irrational (tables/lf/shell_I_G.json,
-# shell_I_H.json, optensor_I_G.json; tools/hpshell.py), standard library only. Up to v1.12.0 130 of them were fractions
+# shell_I_H.json, optensor_I_G.json; tools/hpshell.py), standard library only. Up to v1.13.0 130 of them were fractions
 # guessed from decimals, where the square is (a + b sqrt5)/c.
 #  1. the tables are computed again with about 70 digits: a string is there exactly where the square R^2 is a fraction
 #     to 1e-50, and it is that fraction with the right sign; the decimals agree to 1e-12;

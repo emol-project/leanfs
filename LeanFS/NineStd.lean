@@ -96,12 +96,12 @@ lemma isTri_of_lab {x y z : ℕ} (p : Lab x y z) : IsTri x y z := by
   omega
 
 /-- The coupling of a triangle. -/
-def labOf {x y z : ℕ} (h : IsTri x y z) : Lab x y z :=
+def labOfIsTri {x y z : ℕ} (h : IsTri x y z) : Lab x y z :=
   ⟨⟨(x + y - z) / 2, by unfold IsTri at h; omega⟩, by unfold IsTri at h; simp only [chan]; omega⟩
 
 lemma sum_lab_ite {x y z : ℕ} (c : ℝ) : ∑ _p : Lab x y z, c = if IsTri x y z then c else 0 := by
   split_ifs with h
-  · exact Fintype.sum_eq_single (labOf h) fun q hq => absurd (sysSU2.uniq q _) hq
+  · exact Fintype.sum_eq_single (labOfIsTri h) fun q hq => absurd (sysSU2.uniq q _) hq
   · have : IsEmpty (Lab x y z) := ⟨fun p => h (isTri_of_lab p)⟩
     simp
 
@@ -125,7 +125,7 @@ lemma sum_sigma_lab (d h : ℕ) (G : ℕ → ℝ) :
         simp only [chan, IsTri]
         omega
       · rintro ⟨-, ht⟩
-        exact ⟨(labOf ht).1, (labOf ht).2⟩
+        exact ⟨(labOfIsTri ht).1, (labOfIsTri ht).2⟩
 
 /-- **The 6j with the triangle conditions**: zero unless all four triangles hold. -/
 noncomputable def sixjT (a b c d e f : ℕ) : ℝ :=

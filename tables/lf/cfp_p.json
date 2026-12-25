@@ -1,0 +1,406 @@
+{
+ "format": "leanfs-table/1",
+ "kind": "cfp",
+ "name": "p shell",
+ "description": "Reduced elements of a+ in the shell p^n (n = 0..6), R_cfp = sqrt((2S+1)(2L+1)) R; labels [v, 2S, 2L]; see the convention",
+ "convention": "The atomic shell p^n of LS coupling (hexpr R36, item 3): tables/lf/cfp_p.json (kind \"cfp\") and tables/lf/shellops_p.json (kind \"shellops_ls\"), tools/gen_lsp.py from tools/lsn.py (shell(1); the signs of lsn.py). Labels [v, 2S, 2L]: seniority, doubled S, doubled L; (S, L) fixes every term of p^n.\nNormalization. shellops_p has R: <S MS L ML| T^(kS kL)_(muS muL) |S' MS' L' ML'> = <kL muL L' ML'|L ML> <kS muS S' MS'|S MS> R (docs/SHELL_ENGINE.md, section 23; the operator first in both Clebsch-Gordan coefficients). cfp_p has R_cfp = sqrt((2S + 1)(2L + 1)) R of a+, as cfp_d.json; the sum over the parents of R_cfp^2 is n (2S + 1)(2L + 1).\nOperators: C = a+ (ranks 1/2, l), A = a~ with a~_(m s) = (-1)^(l - m + 1/2 - s) a_(-m, -s), and the coupled products CA, CC, AA of two, X on the left, (X Y)^(kS kL)_(muS muL) = sum <kSX muSX kSY muSY|kS muS> <kLX muLX kLY muLY|kL muL> X Y (standard Clebsch-Gordan coefficients); ranks doubled, '2kS', '2kL'. Operators that vanish identically are left out.\nKernel certificate: LeanFS/TabShSO3P.lean (the states, from the matrices of a+), TabOpsSO3P.lean (every operator of this table, every component, between these states: the numbers R), in the basis t = i^(l mod 2) r of the real harmonics (LeanFS/RealBasis.lean), where the coupling B^t is real and the reduced elements are those of the standard basis. Every number is exact (value_ssq = sign times the square).",
+ "generator": "tools/gen_lsp.py",
+ "lean": [
+  "RealBasis",
+  "TabShSO3P",
+  "TabOpsSO3P"
+ ],
+ "shell": {
+  "group": "SO(3) x SU(2)",
+  "l": 1,
+  "s": "1/2"
+ },
+ "labels": [
+  "v",
+  "2S",
+  "2L"
+ ],
+ "states": {
+  "0": [
+   [
+    0,
+    0,
+    0
+   ]
+  ],
+  "1": [
+   [
+    1,
+    1,
+    2
+   ]
+  ],
+  "2": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    4
+   ],
+   [
+    2,
+    2,
+    2
+   ]
+  ],
+  "3": [
+   [
+    1,
+    1,
+    2
+   ],
+   [
+    3,
+    1,
+    4
+   ],
+   [
+    3,
+    3,
+    0
+   ]
+  ],
+  "4": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    4
+   ],
+   [
+    2,
+    2,
+    2
+   ]
+  ],
+  "5": [
+   [
+    1,
+    1,
+    2
+   ]
+  ],
+  "6": [
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "cfp": [
+  {
+   "n": 1,
+   "child": [
+    1,
+    1,
+    2
+   ],
+   "parent": [
+    0,
+    0,
+    0
+   ],
+   "value": 2.449489742783178,
+   "value_ssq": "6"
+  },
+  {
+   "n": 2,
+   "child": [
+    0,
+    0,
+    0
+   ],
+   "parent": [
+    1,
+    1,
+    2
+   ],
+   "value": 1.4142135623730951,
+   "value_ssq": "2"
+  },
+  {
+   "n": 2,
+   "child": [
+    2,
+    0,
+    4
+   ],
+   "parent": [
+    1,
+    1,
+    2
+   ],
+   "value": 3.1622776601683795,
+   "value_ssq": "10"
+  },
+  {
+   "n": 2,
+   "child": [
+    2,
+    2,
+    2
+   ],
+   "parent": [
+    1,
+    1,
+    2
+   ],
+   "value": 4.242640687119285,
+   "value_ssq": "18"
+  },
+  {
+   "n": 3,
+   "child": [
+    1,
+    1,
+    2
+   ],
+   "parent": [
+    0,
+    0,
+    0
+   ],
+   "value": 2.0,
+   "value_ssq": "4"
+  },
+  {
+   "n": 3,
+   "child": [
+    1,
+    1,
+    2
+   ],
+   "parent": [
+    2,
+    0,
+    4
+   ],
+   "value": -2.23606797749979,
+   "value_ssq": "-5"
+  },
+  {
+   "n": 3,
+   "child": [
+    1,
+    1,
+    2
+   ],
+   "parent": [
+    2,
+    2,
+    2
+   ],
+   "value": -3.0,
+   "value_ssq": "-9"
+  },
+  {
+   "n": 3,
+   "child": [
+    3,
+    1,
+    4
+   ],
+   "parent": [
+    2,
+    0,
+    4
+   ],
+   "value": 3.872983346207417,
+   "value_ssq": "15"
+  },
+  {
+   "n": 3,
+   "child": [
+    3,
+    1,
+    4
+   ],
+   "parent": [
+    2,
+    2,
+    2
+   ],
+   "value": -3.872983346207417,
+   "value_ssq": "-15"
+  },
+  {
+   "n": 3,
+   "child": [
+    3,
+    3,
+    0
+   ],
+   "parent": [
+    2,
+    2,
+    2
+   ],
+   "value": 3.4641016151377544,
+   "value_ssq": "12"
+  },
+  {
+   "n": 4,
+   "child": [
+    0,
+    0,
+    0
+   ],
+   "parent": [
+    1,
+    1,
+    2
+   ],
+   "value": 2.0,
+   "value_ssq": "4"
+  },
+  {
+   "n": 4,
+   "child": [
+    2,
+    0,
+    4
+   ],
+   "parent": [
+    1,
+    1,
+    2
+   ],
+   "value": 2.23606797749979,
+   "value_ssq": "5"
+  },
+  {
+   "n": 4,
+   "child": [
+    2,
+    0,
+    4
+   ],
+   "parent": [
+    3,
+    1,
+    4
+   ],
+   "value": -3.872983346207417,
+   "value_ssq": "-15"
+  },
+  {
+   "n": 4,
+   "child": [
+    2,
+    2,
+    2
+   ],
+   "parent": [
+    1,
+    1,
+    2
+   ],
+   "value": 3.0,
+   "value_ssq": "9"
+  },
+  {
+   "n": 4,
+   "child": [
+    2,
+    2,
+    2
+   ],
+   "parent": [
+    3,
+    1,
+    4
+   ],
+   "value": 3.872983346207417,
+   "value_ssq": "15"
+  },
+  {
+   "n": 4,
+   "child": [
+    2,
+    2,
+    2
+   ],
+   "parent": [
+    3,
+    3,
+    0
+   ],
+   "value": 3.4641016151377544,
+   "value_ssq": "12"
+  },
+  {
+   "n": 5,
+   "child": [
+    1,
+    1,
+    2
+   ],
+   "parent": [
+    0,
+    0,
+    0
+   ],
+   "value": 1.4142135623730951,
+   "value_ssq": "2"
+  },
+  {
+   "n": 5,
+   "child": [
+    1,
+    1,
+    2
+   ],
+   "parent": [
+    2,
+    0,
+    4
+   ],
+   "value": -3.1622776601683795,
+   "value_ssq": "-10"
+  },
+  {
+   "n": 5,
+   "child": [
+    1,
+    1,
+    2
+   ],
+   "parent": [
+    2,
+    2,
+    2
+   ],
+   "value": -4.242640687119285,
+   "value_ssq": "-18"
+  },
+  {
+   "n": 6,
+   "child": [
+    0,
+    0,
+    0
+   ],
+   "parent": [
+    1,
+    1,
+    2
+   ],
+   "value": 2.449489742783178,
+   "value_ssq": "6"
+  }
+ ]
+}

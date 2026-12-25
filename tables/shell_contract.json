@@ -1,0 +1,731 @@
+{
+ "contract": "shell-contract",
+ "version": "1.42",
+ "history": [
+  [
+   "1.0",
+   "2026-12-11",
+   "The first version: sections 1 to 12, shellops_*.json, chain_patterns.json."
+  ],
+  [
+   "1.1",
+   "2026-12-11",
+   "Added: test numbers csfme_*.json (section 13), this version number, the field \"contract\" in shellops_*.json and chain_patterns.json, the table of what is proved and what is checked (section 14). No number and no convention changed."
+  ],
+  [
+   "1.2",
+   "2026-12-11",
+   "Added: the orbitals of an integral program for linear molecules (section 15); h(a, d) = h(d, a) (section 5), the chains of one case as an orthonormal basis (section 6), the spin factors of the special cases with a 6j symbol (section 4), parities of operators, integrals and CSFs (sections 2 and 11). No number and no convention changed."
+  ],
+  [
+   "1.3",
+   "2026-12-11",
+   "Added: shells of orbitals as intertwiners, for every group (section 16): symmetry orbitals from the generators, the multiplicity space, the reduced integrals under a change of the orbitals, the nearest shells, the energy as a function of the orbitals. No number and no convention changed."
+  ],
+  [
+   "1.4",
+   "2026-12-12",
+   "Added: integrals from representatives of the orbits of the group, the skeleton for X^kappa and for J, K; the shells of a basis set on the axis of a linear molecule, g and u from two atoms (section 17). No number and no convention changed."
+  ],
+  [
+   "1.5",
+   "2026-12-12",
+   "Added: for G x C_i with the labels of G, X^kappa of odd total parity is set to zero, not taken from the skeleton of G x C_i (section 17, item 2). No number and no convention changed."
+  ],
+  [
+   "1.6",
+   "2026-12-12",
+   "Added: the first-order interacting space of references, its dimension and an orthonormal basis for every occupation, a test on labels, the factor of one external electron (section 18). No number and no convention changed."
+  ],
+  [
+   "1.7",
+   "2026-12-12",
+   "Added: operators with a rank: matrix elements and chains with a root (kappa, k), one-electron operators of rank (kappa, k), the rotations in the basis of the tables for every group, the spin-orbit operator (section 19). No number and no convention changed."
+  ],
+  [
+   "1.8",
+   "2026-12-12",
+   "Added: kernel certificates of the tables shellops_* of the 12 shells of dimension two (sections 2, 14; LeanFSOps); one component or one atom of the first label in X^kappa (section 17, item 7). No number and no convention changed."
+  ],
+  [
+   "1.9",
+   "2026-12-13",
+   "Added: the two-electron spin-orbit and spin-spin operators in the shell form: the tensors of rank 2 in the basis of the tables, the spin coefficients, the reduced integrals, the constant c2, which reduced integrals are independent, the skeleton for integrals that move as a tensor (section 19, item 5). No number and no convention changed."
+  ],
+  [
+   "1.10",
+   "2026-12-13",
+   "Added: a kernel certificate of the spin recoupling numbers of chain_patterns.json (section 6, section 14); the shells of dimension three stay without a certificate, with the measured cost (section 2). No number and no convention changed."
+  ],
+  [
+   "1.11",
+   "2026-12-14",
+   "Added: the product over a sequence of different shells as a theorem (shell_tower_red, section 4, section 14). No number and no convention changed."
+  ],
+  [
+   "1.12",
+   "2026-12-14",
+   "Added: a certified group table as a Sys, in general (TabSys.Table.sys, TabSysQ) and for C3v (TabSys.C3v.sys), section 14, item 1. No number and no convention changed."
+  ],
+  [
+   "1.13",
+   "2026-12-15",
+   "Added: a certified group table times spin as a Sys (TabSys.Table.sysSpin), for C3v (TabSys.C3v.sysSpin), section 14, item 1. No number and no convention changed."
+  ],
+  [
+   "1.14",
+   "2026-12-15",
+   "Added: 21 certified group tables with real irreps as a Sys, alone and with spin (TabSys.<G>.sys, TabSys.<G>.sysSpin, tools/gen_lean_tabsys.py), section 14, item 1. No number and no convention changed."
+  ],
+  [
+   "1.15",
+   "2026-12-15",
+   "Added: Oh and D6h as a Sys (23 groups; the intertwining of the couplings now from the certificates), section 14, item 1. No number and no convention changed."
+  ],
+  [
+   "1.16",
+   "2026-12-15",
+   "Added: the certified tables with multiplicity I, Ih as an MSys (TabSys.MTable.msys, TabSys.I.msys, TabSys.Ih.msys; the copies of the certificate are the couplings of the table times a scale, check_lean_tabsys.py part 4), section 14, item 1. No number and no convention changed."
+  ],
+  [
+   "1.17",
+   "2026-12-15",
+   "Added: 13 double groups with time reversal as an MSys with D = R (TabSys.TMTable.msys, TabSys.<G>Star.msys for C2v*, D2*, C4v*, D2d*, C6v*, D3h*, D6*, D2h*, D4h*, D6h*, O*, Td*, Oh*: every irrep has a time-reversal matrix T in the table; check_lean_tabsys.py part 5), and 28 groups with complex pairs as a CMSys with its conjugate by time reversal (TabSys.CMTable.cmsys, TabSys.CTTable.cmsysT, TabSys.<G>.cmsys, part 6), section 14, item 1. No number and no convention changed."
+  ],
+  [
+   "1.18",
+   "2026-12-16",
+   "Added: the fields \"axial\" (the pseudoscalar irrep and the rotations R_x, R_y, R_z in the basis of the table) and \"tensor2\" (the symmetric traceless tensors of rank 2) to the 27 tables of single groups with real irreps (hexpr R31): they are the conventions of section 19, items 3 and 5 (b), as data; check_rank_fields.py. No number of the other fields and no convention changed."
+  ],
+  [
+   "1.19",
+   "2026-12-16",
+   "Added: section 20, time reversal on the CSFs of the shells (hexpr R33): the phase convention Theta a+_(i m) Theta^-1 = (-1)^(1/2 - m) a+_(i, -m), Theta |0> = |0>; Theta |CSF; g, M> = (-1)^(S - M) |CSF; g, -M>; Theta^2 = (-1)^N; the operators that are even and odd; linear molecules. Su2Corep.tr_mono (proved), check_time_reversal.py. No number and no convention changed."
+  ],
+  [
+   "1.20",
+   "2026-12-16",
+   "Added: section 19, item 6, form 2 for operators with a rank (hexpr R30): the change of shells acts on the labels only for lambda^kappa and x^(kappa1 kappa2)_kappa, with the skeleton, W and the rules of storage unchanged (OrbShell.reduced_sum, one_body_rank_sum; check_rank_transform.py). No number and no convention changed."
+  ],
+  [
+   "1.21",
+   "2026-12-16",
+   "Added: section 21, hyperfine operators of equivalent nuclei (hexpr R34): the set of nuclei as a tensor of the group with the copies of tools/lfnuclei.py, the integrals from the representative, the representative from the unit irreps (check_nuclei.py). No number and no convention changed."
+  ],
+  [
+   "1.22",
+   "2026-12-16",
+   "Added: section 4, the factor of one step and the chain with copy labels and complex numbers (hexpr R7, relativistic stage step 3): the sum over the copies of h (x) f -> g and Theta (x) Phi -> Psi', the 9-Gamma with copies; real for D = R (CMSys.orb_step, CMSys.shell_tower_red, MSys.stepVal_real); the tables with multiplicity times spin (TabSys.<G>.sysSpin for I, Ih and 13 double groups, MSys.outer); check_mshell_step.py. No number and no convention changed."
+  ],
+  [
+   "1.23",
+   "2026-12-16",
+   "Added: section 12, holes and fractional parentage with multiplicity (relativistic stage step 3b): a one-dimensional channel occurs at most once in any product (MSys.uniq_of_finrank_one, a theorem, no table check); MSysO.cfp_hole with kappa a real matrix over the copies, MSysO.terms_equal, MSysO.pairMat_invertible; the tables I, Ih and 13 double groups as MSysO, with and without spin (TabSys.<G>.msysO, TabSys.<G>.sysSpinO); check_mshell_hole.py. No number and no convention changed."
+  ],
+  [
+   "1.24",
+   "2026-12-16",
+   "Added: section 22, the atomic shells j^n of jj coupling with quasi-spin (relativistic stage step 4a): the shell is sysSU2 without a spin factor, beta_t antisymmetric for j half-integer (Su2Corep.betaj_anti), orthonormal seniority conventions exist (exists_senConv_j), the reduced elements of a+ depend on the number of electrons only through the quasi-spin factors (jcre_same, jcre_down); check_jshell_qs.py. No number and no convention changed."
+  ],
+  [
+   "1.25",
+   "2026-12-16",
+   "Added: section 22, item 5, the tables of operators of the j shells shellops_j3_2, shellops_j5_2, shellops_j7_2 (relativistic stage step 4b), operator on the left, between the states of cfp_j*.json, with a kernel certificate for j = 3/2 (TabOpsJ, TabOpsJ32; numbers sum q sqrt r, RadSum), j = 5/2, 7/2 checked; check_shellops_j.py; the new kind shellops_j in the list. No number and no convention changed."
+  ],
+  [
+   "1.26",
+   "2026-12-16",
+   "Corrected: section 22, item 5, the exact squares value_ssq of 1421 of the 11074 elements of shellops_j7_2 (in 1.25 fractions guessed from decimals, with wrong large denominators; read them again); the decimals value and the tables of 3/2, 5/2 had no such error. Added: kernel certificates of shellops_j5_2, shellops_j7_2 (TabOpsJ52, TabOpsJ72; product formula TabOpsJ.Ctx.holds_rec from RacahGeneral.cg_recouple). No convention changed."
+  ],
+  [
+   "1.27",
+   "2026-12-17",
+   "Added: section 22, the shell (9/2)^n (relativistic stage step 4c): the table shellops_j9_2 (a+, a~ and their products of two; states of cfp_j9_2, labels [v, 2J, alpha]) with a kernel certificate (RedKer.J92.main); item 6, at most two electrons for every j in closed form (JPair, hexpr R35); item 7, one rule for the label alpha for every j and the recursion for any j without states (tools/jn.py); check_jn.py. No number and no label of j <= 7/2 changed."
+  ],
+  [
+   "1.28",
+   "2026-12-17",
+   "Added: section 23, the atomic shells l^n of LS coupling for any l without tables (hexpr R35): at most two electrons in closed form and the product formula (LSPair), the recursion for more electrons with one rule for the extra label (tools/lsn.py), check_lsn.py. No table, number or label changed."
+  ],
+  [
+   "1.29",
+   "2026-12-17",
+   "Added: section 24, atomic orbitals (hexpr R36): the real basis t = i^(l mod 2) r (the coupling is real, RacahGeneral.coup_real; a~ component by component, tld_fix; the condition r everywhere), O(3) x SU(2) as a Sys (LS.sysO3), the p shell: tables cfp_p (kind cfp) and shellops_p (new kind shellops_ls, values R), certified (TabShell.SO3P.main, TabOps.SO3P.main). No other table, number or label changed."
+  ],
+  [
+   "1.30",
+   "2026-12-17",
+   "Added: section 24, item 5, the integrals of an atom (hexpr R36, item 4): h(a, d) is the radial integral; X^kappa(ab; cd) = phi_ab phi_cd e^kappa(la, lb) e^kappa(lc, ld) R^kappa(ab; cd), phi_ab = (-1)^((la mod 2)(lb mod 2)); the reduced elements of C^k and c^k; checked for l <= 3 (check_atom_ints.py), not in Lean. No table, number or label changed."
+  ],
+  [
+   "1.31",
+   "2026-12-17",
+   "Added: section 25, the d shell certified on its terms (hexpr R37): table shellops_d (kind shellops_ls, a+, a~ and all their products of two, values R, the signs of cfp_d), certificate LSKer.LSD.main (LS creation operators from reduced relations, LSRed.RedTab2.cfp, checked by the kernel with 6j symbols only); cfp_d (n <= 7) agrees with it exactly (check); the label v is a name, checked by the quasi-spin; section 23, item 4: [v, 2S, 2L] fixes every term of d^n. No other table, number or label changed."
+  ],
+  [
+   "1.32",
+   "2026-12-17",
+   "Added (hexpr R38, items 1 and 2): section 18, item 7, the first-order interacting space of an atom: items 1 to 6 hold for LS.sysO3 with the integrals of r; the Coulomb operator has only the kappa with la + lb + kappa even, and the space of an atom takes only those (check_fois_atom.py); section 24, item 1, the table of the real harmonics r, l <= 3: order, polynomials and positive constants. No table, number or label changed."
+  ],
+  [
+   "1.33",
+   "2026-12-17",
+   "Added: section 26, items 1 to 3, operators with a rank on atoms (hexpr R38, item 3, step 1): components in the order of r without i, eps = eta = (-1)^(la + ld + kappa), zeta = (-1)^(k1 + k2 - k); the one-electron reduced integrals of l, C^k, the spin-dipolar kernel and the contact term; section 20 holds for the shells built in r (check_atom_rank.py). No table, number or label changed."
+  ],
+  [
+   "1.34",
+   "2026-12-17",
+   "Added: section 26, item 4, the blocks of J for atoms (hexpr R38, item 3 (e)): |(LS)JM> from the components t with U^t; the spin-orbit and spin-spin operators as real blocks with a 6j, the hyperfine vectors pso, fc, sd with a 9j, J' != J included (check_atom_j.py). No table, number or label changed."
+  ],
+  [
+   "1.35",
+   "2026-12-17",
+   "Added: section 26, item 5, the spin-spin integrals of an atom (hexpr R38, item 3 (c)): the radial form with r<^k/r>^(k+3) for (k, k+2), (k+2, k); the contact term 4 pi (n n - delta/3) delta^3 by which the integrals of a program differ from it, in every (k1, k2); H_SS is the same with both (check_atom_ss.py). No table, number or label changed."
+  ],
+  [
+   "1.36",
+   "2026-12-17",
+   "Added: section 26, item 6, the two-electron spin-orbit integrals of an atom (hexpr R38, item 3 (c)): the radial form with f_k, f_k', R_b' and one 6j, no contact term (check_atom_so2.py). R38 is answered in full. No table, number or label changed."
+  ],
+  [
+   "1.37",
+   "2026-12-17",
+   "Added (hexpr R39): section 2, shells cut at N electrons: the six products made from the kept states by the product formula are those of the whole shell, and the CSFs and H are those of the CI space restricted by configuration (SymCut, check_cut.py); section 23, items 2 and 3: the labels [v, 2S, 2L] of at most two electrons for every l, their order and signs, and the six products for every l (LSPair.acts_CC ...). No table, number or label changed."
+  ],
+  [
+   "1.38",
+   "2026-12-17",
+   "Changed: section 8 is a theorem, with a weaker condition (the order of the open shells of the bra and, separately, of the ket; closed and empty shells anywhere) (SymChain, SymOp, check_symbolic.py). Added (hexpr R32, the external shells): section 27, symbolic orbitals: patterns of pairs and labels in positions, the labels on the shells of the pair, four symbolic shells of every irrep, the external patterns (21 in C1, Lean; 67, 65 checked) with the selection rule, the sign of the representative (SymPattern, check_pattern.py). No table, number or label changed."
+  ],
+  [
+   "1.39",
+   "2026-12-17",
+   "Added (hexpr R40): section 2, shells cut at N electrons, item 4: every operator of sections 19 and 26 and the blocks of J on the cut shells are the submatrices of the whole ones, not second-order sums, closed shells stay in the chains (SymCut.cut_lin, cut_basis, check_cut_rank.py); section 26, item 7; section 24, item 1: the real harmonics r for l <= 6 and the rule for any l, the new table real_harmonics.json (kind real_harmonics; check_realbasis.py); section 24, item 6: the overlaps of coupling trees in closed form, at most two 6j or one 9j (tools/lstrees.py, check_tree_closed.py). No number or label of an earlier table changed."
+  ],
+  [
+   "1.40",
+   "2026-12-17",
+   "Added (hexpr R32, item 3): section 27, item 9, core holes (M96): the core shells closed in both CSFs dropped first, the positions are the shells of the pair with closed shells without order, four internal and four external shells of every irrep, 585 pairs of patterns of which 337 move at most two electrons (SymCore, check_core.py); section 9 for spin-orbitals as a theorem (core_ham) and h_eff, E_core by subtraction from the whole core; section 2, item 3: a shell cut on the hole side from N + 2 holes (val_cut_ge, trough_six). No table, number or label changed."
+  ],
+  [
+   "1.41",
+   "2026-12-18",
+   "Added (hexpr R41): section 26, item 1: the table rank_O3.json (kind rank_O3) with the fields \"axial\" and \"tensor2\" of O(3) in the form of the point-group tables (contract 1.18): the pseudoscalar So, the axial vector P (z, x, y), the tensor D (lfrank.CART2), and the names of the irreps of the space part, the letter of L and o for odd parity (check_rank_o3.py). No number or label of an earlier table changed."
+  ],
+  [
+   "1.42",
+   "2026-12-18",
+   "Added (hexpr R42): section 19.5, item (i), a closed core for H_SO2 and H_SS: section 9 applies, H_SO2 gets a one-electron term of spin rank 1, lam_core,u(p, q) = sum_k [2 g(pq|kk) - 3 g(pk|kq) - 3 g(kq|pk)], and no energy, H_SS gets nothing (SymCore.core_so2, so2_core_g, core_ss); section 26, item 8, the same for atoms: the reduced form and the closed form with one sum over k (check_core_rank.py). No table, number or label changed."
+  ]
+ ],
+ "document": "docs/SHELL_ENGINE.md",
+ "convention": "The version of the contract between LeanFS and a program for matrix elements between CSFs built from shells:\ndocs/SHELL_ENGINE.md and the tables it refers to. Writes tables/shell_contract.json. Standard library only.\n\n  \"contract\": \"shell-contract\", \"version\": \"<major>.<minor>\",\n  \"history\":  [[version, date, what changed]], the newest last,\n  \"document\": \"docs/SHELL_ENGINE.md\" (its line \"Version ...\" names the same version),\n  \"tables\":   [{\"file\", \"kind\", \"sha256\"}]: every table of the contract, the path below tables/lf/ and the SHA-256 of\n              the bytes of the file (`sha256sum` gives the same).\n\nThe rule for the numbers.\n  * major: the meaning of a number, a label or a formula changed (a sign, a normalization, an order, a name), or a\n    table or a field was removed. A program made for another major version must not be used without changes.\n  * minor: something was added or corrected in words; what a program for an earlier minor version reads still has the\n    same meaning.\nTables with a field \"contract\" (\"shell-contract/<major>\") name the major version whose conventions they follow. The\ngroup tables and the shell tables of older kinds are used by other parts of LeanFS and have no such field; for them\nthe list here is the reference.",
+ "generator": "tools/gen_contract.py",
+ "tables": [
+  {
+   "file": "C1.json",
+   "kind": "group",
+   "sha256": "d49560e3a93057e21e1d88ca5441369e27e7212d9beb462233364070539dbdde"
+  },
+  {
+   "file": "C2.json",
+   "kind": "group",
+   "sha256": "4d1a6fa0ce5a621baebcd6e0d0a51a11a73a4fc81a2030796e122a8904ca8053"
+  },
+  {
+   "file": "C2h.json",
+   "kind": "group",
+   "sha256": "e53cc611fc9a589905b28e2a430c45aa3481f533b9fbf3ab640f2508faa910e7"
+  },
+  {
+   "file": "C2v.json",
+   "kind": "group",
+   "sha256": "f628be8cf7e2e808eafbb01fa03155ce3e8edeed1cd3f1b3d2aec9965b5fa2b6"
+  },
+  {
+   "file": "C3v.json",
+   "kind": "group",
+   "sha256": "da56a041de000f359344755c779ab0b25c13f7bc720e9b61603b709052164a64"
+  },
+  {
+   "file": "C4v.json",
+   "kind": "group",
+   "sha256": "c354e194425bb754eb9b270314cffd3af4a1c9b00b58a2b8c9ac83d86c96b1b6"
+  },
+  {
+   "file": "C5v.json",
+   "kind": "group",
+   "sha256": "6e2d6d76f46edca4f40742ac1a7c1b4f0c17344064c1a8c63d681fbe0c24e469"
+  },
+  {
+   "file": "C6v.json",
+   "kind": "group",
+   "sha256": "81a34ce6c21fb7acebcb8a68d08a9cd0d85d0461c0f9aa9e3d36d24f06bdebbb"
+  },
+  {
+   "file": "C7v.json",
+   "kind": "group",
+   "sha256": "6f74c8b2bd51a28bd2235e45e8bb9522ed2ef8f437c54122ebdca4d14b67d479"
+  },
+  {
+   "file": "C8v.json",
+   "kind": "group",
+   "sha256": "65eed5c84aec9e3698b5eef59a3e7779b12dec4b700308f6453229bb027bffb1"
+  },
+  {
+   "file": "Ci.json",
+   "kind": "group",
+   "sha256": "51de3f5b5010ed370ff85df089531439bb4630880d4c59cb6a9b12f7567657eb"
+  },
+  {
+   "file": "Cinfv.json",
+   "kind": "group",
+   "sha256": "00b90baba3f7e0c01db03d2e618726924e448aeabf8419dea2240460396d3ac9"
+  },
+  {
+   "file": "Cs.json",
+   "kind": "group",
+   "sha256": "ab0c539c5b117b710025984bfbf619e81949d899270dc799184e69cd10c2b68a"
+  },
+  {
+   "file": "D2.json",
+   "kind": "group",
+   "sha256": "eacb48f33c09f53bc98c124d2c3c29ba833707b30e23b49a2ac7f30c2a8e0224"
+  },
+  {
+   "file": "D2d.json",
+   "kind": "group",
+   "sha256": "46bbf830460cea98bebc69c499c3830412aca042321a3e08e22cc3aa6c050937"
+  },
+  {
+   "file": "D2h.json",
+   "kind": "group",
+   "sha256": "635e1ef67727452015b64cc846ad2209172a8980ec52d3106a52c76e3e3a24a2"
+  },
+  {
+   "file": "D3.json",
+   "kind": "group",
+   "sha256": "605a4d1e3937aceae5c155ac34823a79a2341aa3168f1139c6104b79b7fb7cc3"
+  },
+  {
+   "file": "D3d.json",
+   "kind": "group",
+   "sha256": "7b2786347cbe240249d57a91758619542d0cbe4e4e298a05f3f927681868f5fe"
+  },
+  {
+   "file": "D3h.json",
+   "kind": "group",
+   "sha256": "d05594acf0be81958d7c01d927ce6acadda914b655b97d34cfa6d27a88c1d209"
+  },
+  {
+   "file": "D4.json",
+   "kind": "group",
+   "sha256": "d9b5fe81f2e84a259540a718fe74e42dc211852cbbeac03cc4f82bad669cf5c4"
+  },
+  {
+   "file": "D4d.json",
+   "kind": "group",
+   "sha256": "2026b009fe4182449f1cfc4a3cd5144d2e928e8bb438dc50e71c36f3f49afa63"
+  },
+  {
+   "file": "D4h.json",
+   "kind": "group",
+   "sha256": "3d3261654a26c627cc3bcf328f99b4079e8b50c718425cbe72d28b3f61760cda"
+  },
+  {
+   "file": "D5.json",
+   "kind": "group",
+   "sha256": "18e4056da08853598b0d447db4fdafc42aeed460c23c9d7d38f33403326be8d4"
+  },
+  {
+   "file": "D5d.json",
+   "kind": "group",
+   "sha256": "dd0c1dc2f8fdff7a2bce74fcbb0edbaf7240f4065835677b693eb61486c9047c"
+  },
+  {
+   "file": "D5h.json",
+   "kind": "group",
+   "sha256": "bf550850ee7632b760c9e5a05ad47689c1a31cee011192570152f1dfc3e09d12"
+  },
+  {
+   "file": "D6.json",
+   "kind": "group",
+   "sha256": "f46272a5f54d1b5158199555fe937a85522efa9f33357f3661f5713738026559"
+  },
+  {
+   "file": "D6d.json",
+   "kind": "group",
+   "sha256": "f74b0d27e572d6cb8d3c49f54c75c171e7ea2f3c6f0d7760e91621a7cace8da1"
+  },
+  {
+   "file": "D6h.json",
+   "kind": "group",
+   "sha256": "d49ebed48793eda2cb8f911c3e24fbebe005c154f9c52d03e33b715c7cf5f017"
+  },
+  {
+   "file": "D7.json",
+   "kind": "group",
+   "sha256": "f1d73c1edaa51357dd85fa551e3239ce782b71795ddad9dc99e0adbbb767f8ee"
+  },
+  {
+   "file": "D7d.json",
+   "kind": "group",
+   "sha256": "eb7b11ccb68b8b371937379e48b566679151762557bddf530385d4edc1287325"
+  },
+  {
+   "file": "D7h.json",
+   "kind": "group",
+   "sha256": "075f2e780397e0fe8dac4b9667c86753a27d3e85862cfb820222c87efb8beb8f"
+  },
+  {
+   "file": "D8.json",
+   "kind": "group",
+   "sha256": "3c8d3adc3238130fb264f26f698150a7c4d8d32a5b2d3447c86c6b86c2624f04"
+  },
+  {
+   "file": "D8h.json",
+   "kind": "group",
+   "sha256": "ca828785b3442f255c9295979872d4bd7bca774daa1dde4059d22196beb46cc9"
+  },
+  {
+   "file": "Dinfh.json",
+   "kind": "group",
+   "sha256": "252fa1c1c462c0364ff427ab1063ae80f0596b8a1902deca12a7d06eee479c0a"
+  },
+  {
+   "file": "O.json",
+   "kind": "group",
+   "sha256": "4870f43953731bd7251f09785a5236833cb62c14becf286f089ff7518d30b617"
+  },
+  {
+   "file": "Oh.json",
+   "kind": "group",
+   "sha256": "85fb5afac1239ce862847652590b78f47927442593b4f923b0c0e3c427dbdc1e"
+  },
+  {
+   "file": "Td.json",
+   "kind": "group",
+   "sha256": "675378af95714ba3174b994d5ed3e55e1805530e283bfad4329308ab919525f1"
+  },
+  {
+   "file": "chain_patterns.json",
+   "kind": "chains",
+   "sha256": "c3873986a001a896ecddde0820180e52e8d53bb4c1c9b4c3812c8f750019e271"
+  },
+  {
+   "file": "csfme_C1_A_A_A.json",
+   "kind": "csfme",
+   "sha256": "f0748fd165de25c54e814017912e7449a3da3b0a0bc796a86193d6187a51a7fb"
+  },
+  {
+   "file": "csfme_C3v_E_A1_E.json",
+   "kind": "csfme",
+   "sha256": "15ae8d13b1421915e25d12ba25886bbf77618d2c3e0cd676785b24d03a16860a"
+  },
+  {
+   "file": "csfme_Cinfv_Sigma+_Pi.json",
+   "kind": "csfme",
+   "sha256": "1a17aae27ccf660ba8f905cde1ef0485bf31f677c9248b221c1ca1266d10a4f0"
+  },
+  {
+   "file": "csfme_Cinfv_Sigma+_Pi_Delta.json",
+   "kind": "csfme",
+   "sha256": "b37ede7763513c0f64b389e195626053f2d942120323d3d4d6a139b28ab8521b"
+  },
+  {
+   "file": "csfme_Cinfv_Sigma+_Pi_Sigma+_Pi.json",
+   "kind": "csfme",
+   "sha256": "753dda0880f4eee97b130dc4ccf9f164e383183da4bfa54defdd2793b95e5808"
+  },
+  {
+   "file": "csfme_O_T2_E.json",
+   "kind": "csfme",
+   "sha256": "bd5ae23663b209330a12771f3cb567cba597d1b466644a0466c58ff673189c55"
+  },
+  {
+   "file": "rank_O3.json",
+   "kind": "rank_O3",
+   "sha256": "860804920d2088c6a1ca1125803280fc0cdf8b2eb255fcba79fdb1b3b71d97a8"
+  },
+  {
+   "file": "real_harmonics.json",
+   "kind": "real_harmonics",
+   "sha256": "641e747949194ab5ff0ba7c3a83aea9187f1d794a7be0ecc3fbb684068357329"
+  },
+  {
+   "file": "shellops_C1_A.json",
+   "kind": "shellops",
+   "sha256": "9e25478565c0344fc687d24724e91af75d542df8636968fa09ae01a88075ed41"
+  },
+  {
+   "file": "shellops_C2v_A1.json",
+   "kind": "shellops",
+   "sha256": "d1b12c017c23390ed79da7aa729f790aaf0d097b644e030be4c7be3073ae940b"
+  },
+  {
+   "file": "shellops_C2v_A2.json",
+   "kind": "shellops",
+   "sha256": "ff00685fa9d0655e681f82fc89069b5c63a6a9124fd97604934d29b793e92467"
+  },
+  {
+   "file": "shellops_C2v_B1.json",
+   "kind": "shellops",
+   "sha256": "0badc255883c185f073d73e6647b38696d1ca1edf9d21b6bff24fe603f13a1ff"
+  },
+  {
+   "file": "shellops_C2v_B2.json",
+   "kind": "shellops",
+   "sha256": "65d6dc6b60c782a865481e08d0c8a0f416e07bddb92c7b0da83a11e9f1b38ffe"
+  },
+  {
+   "file": "shellops_C3v_A1.json",
+   "kind": "shellops",
+   "sha256": "75f4e4149789a1c4e1167dce07d8e6b82e6f8e4dbd520b764b4efc06ccfcd6bf"
+  },
+  {
+   "file": "shellops_C3v_A2.json",
+   "kind": "shellops",
+   "sha256": "2ba60334505c46498a1a3a9f04eceaaed03a16f6c0c26dc107e261b616238214"
+  },
+  {
+   "file": "shellops_C3v_E.json",
+   "kind": "shellops",
+   "sha256": "d1e260a635ac1874618e054f920a3eb0283bc628298f778dd703011b76a0e889"
+  },
+  {
+   "file": "shellops_C4v_A1.json",
+   "kind": "shellops",
+   "sha256": "74ece16772ee65c103cf280e81dda76e27832290d7a67008efb867c183c83e57"
+  },
+  {
+   "file": "shellops_C4v_A2.json",
+   "kind": "shellops",
+   "sha256": "d61f5781ee2f7ca8fb05e41bdfd25164e07487fe340093f493c1b7b95cfdc5fa"
+  },
+  {
+   "file": "shellops_C4v_B1.json",
+   "kind": "shellops",
+   "sha256": "51132f882edae9921d577e430fa27c144765a2b6645cdaebd3e38a23518833a9"
+  },
+  {
+   "file": "shellops_C4v_B2.json",
+   "kind": "shellops",
+   "sha256": "59e4f2c72d293295a20af60d8fc048e26dd74becff5703fbb7ff4951025e292a"
+  },
+  {
+   "file": "shellops_C4v_E.json",
+   "kind": "shellops",
+   "sha256": "60827e08104ec9db69a5fb4bcb6afd9d64b24c27a0791e7cbf346525ffedff15"
+  },
+  {
+   "file": "shellops_C6v_A1.json",
+   "kind": "shellops",
+   "sha256": "acf15e72ab6ee802b609e5ec4999390f24ee60100f6ffa690ad303ed96e73a5e"
+  },
+  {
+   "file": "shellops_C6v_A2.json",
+   "kind": "shellops",
+   "sha256": "4d7c1d3ce95ce3e9f0ed300df20cd620b4c8a323841f2d093242d7ee1052e7a6"
+  },
+  {
+   "file": "shellops_C6v_B1.json",
+   "kind": "shellops",
+   "sha256": "0ad7f18256d5448417151e06e6c906366d1b260904752865b20b6cd390eac327"
+  },
+  {
+   "file": "shellops_C6v_B2.json",
+   "kind": "shellops",
+   "sha256": "3430b8a29979440a93ca9bccd824bd1f6cdb706ceccb680a72a2c594f89c754c"
+  },
+  {
+   "file": "shellops_C6v_E1.json",
+   "kind": "shellops",
+   "sha256": "12deefa7c3d813939c15193db6dda31d7d7e4ce66f7812215093e1867548096d"
+  },
+  {
+   "file": "shellops_C6v_E2.json",
+   "kind": "shellops",
+   "sha256": "a0a5fe1875828b144c533d3ba3b9a92a6b22a173eab482bb44a1ef0a527fbced"
+  },
+  {
+   "file": "shellops_Cinfv_Delta.json",
+   "kind": "shellops",
+   "sha256": "3dc5c1d3108d3b4c815c05096a919ec81bdf668291a50a2d944f3e388f0377b4"
+  },
+  {
+   "file": "shellops_Cinfv_Phi.json",
+   "kind": "shellops",
+   "sha256": "aaee5e70758a1a58dfd5634cb51a46c05b3fb099ac7d6c133b8c79418abbfbb9"
+  },
+  {
+   "file": "shellops_Cinfv_Pi.json",
+   "kind": "shellops",
+   "sha256": "d60e76f33dda6c6e4161039c4a44ec07b0988bef1abd049581ff2eaa742183c8"
+  },
+  {
+   "file": "shellops_Cinfv_Sigma+.json",
+   "kind": "shellops",
+   "sha256": "9a1e107b46780d6d8490b3118deacab09a761052cc1f09a6637ddd938b94b524"
+  },
+  {
+   "file": "shellops_Cinfv_Sigma-.json",
+   "kind": "shellops",
+   "sha256": "a72d4800aec77b7ab31a89b784522a26924cce36cc33d16ec276e545bb23c766"
+  },
+  {
+   "file": "shellops_D2_A.json",
+   "kind": "shellops",
+   "sha256": "59cce6b3cac554674e343348ffb863edfaddf22ceb8edaf3102ddd14cda08d4d"
+  },
+  {
+   "file": "shellops_D2_B1.json",
+   "kind": "shellops",
+   "sha256": "45148897aba114f63bb36a10bf5a3a5ba7f0b382ebb3c4ba3a98184199c77899"
+  },
+  {
+   "file": "shellops_D2_B2.json",
+   "kind": "shellops",
+   "sha256": "fc2901eddf43b21462956547056da288a7a85194e9344ced285da1a12656396b"
+  },
+  {
+   "file": "shellops_D2_B3.json",
+   "kind": "shellops",
+   "sha256": "6e84859c78f3b2e360e3da0fa2df6862da8448e524d07cbd35de140eb1172784"
+  },
+  {
+   "file": "shellops_D2d_A1.json",
+   "kind": "shellops",
+   "sha256": "7dc551ff9f38d0877d50dac7d7ffee651fadbd11d4c7481a0c63549785b21f52"
+  },
+  {
+   "file": "shellops_D2d_A2.json",
+   "kind": "shellops",
+   "sha256": "9c85bcc181df2f62373b77fca19ceb6c66ced52be52e65b3cdaa8ea5b16436b2"
+  },
+  {
+   "file": "shellops_D2d_B1.json",
+   "kind": "shellops",
+   "sha256": "48db00b56fb8253f15c822440bf25ac9a5a3a874c602fba8710ab4adb7e40a23"
+  },
+  {
+   "file": "shellops_D2d_B2.json",
+   "kind": "shellops",
+   "sha256": "1824fcee33bed6d1c08864038703b3f2a5a0cfde4dd2b17656181bff852ef493"
+  },
+  {
+   "file": "shellops_D2d_E.json",
+   "kind": "shellops",
+   "sha256": "37c08af31c0af483c2f88e3d0df33ce99ebe56df8d0dadc15831fe5def349afc"
+  },
+  {
+   "file": "shellops_D3h_A1p.json",
+   "kind": "shellops",
+   "sha256": "2436aa7a0bd785fbbf70d03fb803e2b202eaab8ab40519b0fae95ca1d06e0488"
+  },
+  {
+   "file": "shellops_D3h_A1pp.json",
+   "kind": "shellops",
+   "sha256": "1736e4a2b07839f78cf58cc3edec73650ad68c27607bb785f28949f36fedf8bd"
+  },
+  {
+   "file": "shellops_D3h_A2p.json",
+   "kind": "shellops",
+   "sha256": "0e3763a79a48c7a523f86b1669fb29168a42370d08afdaa5fd72bd42e011429c"
+  },
+  {
+   "file": "shellops_D3h_A2pp.json",
+   "kind": "shellops",
+   "sha256": "50442dd8e8c883722f6944f921fce9c391676c85be653836a549db87efe23ea4"
+  },
+  {
+   "file": "shellops_D3h_Ep.json",
+   "kind": "shellops",
+   "sha256": "dc43d23b76ccecf222242ca5ed06e0cd2a121c42f1ecaed98400dbde7156464d"
+  },
+  {
+   "file": "shellops_D3h_Epp.json",
+   "kind": "shellops",
+   "sha256": "0e81519af1e5e6f2e16ec0c0a2e8f77643345e4438c8e7e080cd61ca25d0518d"
+  },
+  {
+   "file": "shellops_O_A1.json",
+   "kind": "shellops",
+   "sha256": "ef881a91ae0edcbc9327170d83f134300e27acaa10aeb2593e467674a829c7c7"
+  },
+  {
+   "file": "shellops_O_A2.json",
+   "kind": "shellops",
+   "sha256": "5de7df1413803185b31fe06b01c9fe3e54f875a4fb10560b53c85b9a4c7b397d"
+  },
+  {
+   "file": "shellops_O_E.json",
+   "kind": "shellops",
+   "sha256": "d28694eab4cd9119529407183830f83a807594c5bac676639511ab3fa37434ad"
+  },
+  {
+   "file": "shellops_O_T1.json",
+   "kind": "shellops",
+   "sha256": "64e74d9f819f77ad36142ad50e28ddf5a7ebe4688846183c9e4162f26f6a3637"
+  },
+  {
+   "file": "shellops_O_T2.json",
+   "kind": "shellops",
+   "sha256": "ee8833089c9dfeb1fd6e0d678ccb44467cb9fcc3f4511a9b44ff6d1481cfd214"
+  },
+  {
+   "file": "shellops_Td_A1.json",
+   "kind": "shellops",
+   "sha256": "eae8792a0fa98e98b4f199fbef7b4f5d50b1c386bdcb3ee4aba9e51595be1a1d"
+  },
+  {
+   "file": "shellops_Td_A2.json",
+   "kind": "shellops",
+   "sha256": "6c74ef058924b989711e7f4acf7350e453cee3b35b9b345ff45eef3b9019900e"
+  },
+  {
+   "file": "shellops_Td_E.json",
+   "kind": "shellops",
+   "sha256": "c3072ebdd9fd8fba1f254c9b72f58daab7b7ae0bfe2dab31927806880e6927bf"
+  },
+  {
+   "file": "shellops_Td_T1.json",
+   "kind": "shellops",
+   "sha256": "8978340338c8728e6d4fa7d71f9e10c9576c9389b02f3df17ef396e5330cfff5"
+  },
+  {
+   "file": "shellops_Td_T2.json",
+   "kind": "shellops",
+   "sha256": "877f7ed1cd45ed3304ae4a85136b7b56f5787352a6ec8ca1e33037ee4b4a53f1"
+  },
+  {
+   "file": "shellops_d.json",
+   "kind": "shellops_ls",
+   "sha256": "53fc408bf0ba90954d7491921aafceaacfc1ed684a83cc88d721eb6fdd28d493"
+  },
+  {
+   "file": "shellops_j3_2.json",
+   "kind": "shellops_j",
+   "sha256": "c5ef39eabd08ab94e3fd69a464c63b8bbbbe402829450c5b15208a205ac14d54"
+  },
+  {
+   "file": "shellops_j5_2.json",
+   "kind": "shellops_j",
+   "sha256": "b997d744f238614f0bffcc3208c32bcd60aa24f5a84b11d27b542859bcc3ea8c"
+  },
+  {
+   "file": "shellops_j7_2.json",
+   "kind": "shellops_j",
+   "sha256": "ee1a48f9c5a7583aa4850fa5ef113b4b255656d77c850b0e73e8611679e7a62b"
+  },
+  {
+   "file": "shellops_j9_2.json",
+   "kind": "shellops_j",
+   "sha256": "7bf91a74cd12bae4c939db776b5a0afd16b1f8922be4318001e5e0c8c9efa4fb"
+  },
+  {
+   "file": "shellops_p.json",
+   "kind": "shellops_ls",
+   "sha256": "6582e4f2e3d8cb7b66d9904ef46913985ea630a4e3813962696a6343c21b76d3"
+  }
+ ]
+}

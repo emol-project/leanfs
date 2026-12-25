@@ -1,0 +1,120 @@
+import LeanFS.TabSysD2StarCg0
+
+/-!
+# The double group `D2_double.json` with time reversal is a system of couplings (hexpr R30, step 2)
+
+Written by `tools/gen_lean_tabsys.py`. The certificates `TabD2StarRep` (the homomorphism, a faithful family of
+irreps), the theorems `cg_<x>_<y>_<z>` (one conjunct per copy) and the checks of `TabSysTimeQ`, run by the kernel
+here and in `TabSysD2StarBurn<k>`, `TabSysD2StarRow<k>` on the data `TabSysD2StarTab`, make the table a `TabSys.MTQTab` with
+all its facts;
+so `TMTable.msys` gives an `MSys` (`D = ℝ`) whose channels are the irreps A, B1, B3, B2, E1/2 of `D2*` with time reversal
+`v ↦ A v̄` (the matrices `T` of the table), and whose couplings are the matrices of the table, in real form.
+
+* `facts` : what the certificates and the checks prove;
+* **`msys`** : the `MSys` of the table.
+-/
+
+namespace TabSys.D2Star
+
+open TabCertQ TabCertQ.D2Star
+
+/-- `tcommCheck`, from the rows. -/
+theorem tcomm_ok : table.tcommCheck = true := table.tcomm_of_rows fun x => by
+  change Fin 5 at x
+  fin_cases x
+  exacts [tcomm_0, tcomm_1, tcomm_2, tcomm_3, tcomm_4]
+
+/-- `cgTCheck`, from the rows. -/
+theorem cgT_ok : table.cgTCheck = true := table.cgT_of_rows fun x => by
+  change Fin 5 at x
+  fin_cases x
+  exacts [cgT_0, cgT_1, cgT_2, cgT_3, cgT_4]
+
+/-- `isoCheck`, from the rows. -/
+theorem iso_ok : table.isoCheck = true := MQTab.iso_of_rows (Q := table.toMQTab) fun x => by
+  change Fin 5 at x
+  fin_cases x
+  exacts [iso_0, iso_1, iso_2, iso_3, iso_4]
+
+/-- `nuCheck`, from the rows. -/
+theorem nu_ok : table.nuCheck = true := MQTab.nu_of_rows (Q := table.toMQTab) fun x => by
+  change Fin 5 at x
+  fin_cases x
+  exacts [nu_0, nu_1, nu_2, nu_3, nu_4]
+
+/-- `dimCheck`, from the rows. -/
+theorem dim_ok : table.dimCheck = true := MQTab.dim_of_rows (Q := table.toMQTab) fun x => by
+  change Fin 5 at x
+  fin_cases x
+  exacts [dim_0, dim_1, dim_2, dim_3, dim_4]
+
+theorem burnR0 : ∀ i, table.burnRow ⟨0, by decide⟩ i = true := by
+  intro i
+  change Fin 1 at i
+  fin_cases i
+  exacts [burn_0_0]
+
+theorem burnR1 : ∀ i, table.burnRow ⟨1, by decide⟩ i = true := by
+  intro i
+  change Fin 1 at i
+  fin_cases i
+  exacts [burn_1_0]
+
+theorem burnR2 : ∀ i, table.burnRow ⟨2, by decide⟩ i = true := by
+  intro i
+  change Fin 1 at i
+  fin_cases i
+  exacts [burn_2_0]
+
+theorem burnR3 : ∀ i, table.burnRow ⟨3, by decide⟩ i = true := by
+  intro i
+  change Fin 1 at i
+  fin_cases i
+  exacts [burn_3_0]
+
+theorem burnR4 : ∀ i, table.burnRow ⟨4, by decide⟩ i = true := by
+  intro i
+  change Fin 2 at i
+  fin_cases i
+  exacts [burn_4_0, burn_4_1]
+
+/-- Burnside, from the rows. -/
+theorem burn_ok : table.burnCheck = true := by
+  refine allF_of_forall fun x => ?_
+  change Fin 5 at x
+  fin_cases x
+  exacts [allF_of_forall burnR0, allF_of_forall burnR1, allF_of_forall burnR2, allF_of_forall burnR3, allF_of_forall burnR4]
+
+/-- **What the certificates and the checks prove.** -/
+theorem facts : table.Facts where
+  s_ne := by decide
+  hom x g h := by
+    change Fin 5 at x
+    fin_cases x
+    exacts [(rep_0 g h).1, (rep_1 g h).1, (rep_2 g h).1, (rep_3 g h).1, (rep_4 g h).1]
+  faith g h hx := faithful g h (hx (4 : Fin 5))
+  unit x g := by
+    change Fin 5 at x
+    fin_cases x
+    exacts [(rep_0 g g).2, (rep_1 g g).2, (rep_2 g g).2, (rep_3 g g).2, (rep_4 g g).2]
+  cg x y z := by
+    change Fin 5 at x
+    fin_cases x
+    exacts [cg0 y z, cg1 y z, cg2 y z, cg3 y z, cg4 y z]
+  one := one_ok
+  inv := inv_ok
+  id := id_ok
+  chi := chi_ok
+  tsq := tsq_ok
+  tcomm := tcomm_ok
+  cgT := cgT_ok
+  iso := iso_ok
+  nu := nu_ok
+  dim := dim_ok
+  burn := burn_ok
+
+/-- **The `MSys` of the double group `D2*`** with time reversal (`D = ℝ`): the recoupling numbers and the
+9-Γ with multiplicity (`NineMult`) hold for it. -/
+noncomputable def msys : MSys (MTQTab.toTMTable facts).τ (MTQTab.toTMTable facts).L := MTQTab.msys facts
+
+end TabSys.D2Star

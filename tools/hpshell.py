@@ -2,7 +2,7 @@
 Standard library only.
 
 `lftab.ssq` guesses a fraction from a float. That is safe only where every square R^2 is rational. In the shells
-G^n and H^n of I many squares are (a + b sqrt5)/c, and up to v1.12.0 130 of them were stored as wrong fractions with
+G^n and H^n of I many squares are (a + b sqrt5)/c, and up to v1.13.0 130 of them were stored as wrong fractions with
 large denominators. No tolerance repairs this: a wrong fraction came as close as 2.7e-13 to the float, and right ones
 are off by up to 4e-13. Here the generators gen_shells.py and gen_optensor.py run again, unchanged, on fixed-point
 numbers (integers over 2^240):

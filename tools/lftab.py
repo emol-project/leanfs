@@ -2,7 +2,7 @@
 
 A table is one JSON file. Every file has
   "format": "leanfs-table/1",
-  "kind":   "group" | "cfp",
+  "kind":   "group" | "cfp" | ... (below),
   "name":   a short name,
   "description", "convention": free text (the phase and basis choices, in words),
   "generator": the script that wrote it, "lean": the LeanFS modules / theorems behind it.
@@ -50,6 +50,41 @@ kind "optensor" (tools/gen_optensor.py): the unit double tensors W^(kappa k) ins
   "shell": {...}, "kappas": [[kappa, copy], ...],
   "operators": [{"kappa", "c", "k", "n", "bra", "ket", "r", "value", "value_ssq"}]  (see the generator)
 
+kind "shellops" (tools/gen_shellops.py): all coupled products of up to four creation and annihilation operators
+  inside a shell, operator on the left: "shell": {...}, "states": {n: [labels]},
+  "ops": [{"op", "inner", "kappa", "2k", "dn"}], "elements": [{"o" (index into "ops"), "bra", "ket" ([n, v, 2S,
+  Gamma, tau]), "value", "value_ssq"}]  (see the generator and docs/SHELL_ENGINE.md)
+
+kind "atomops" (tools/gen_atomops.py): one- and two-body reduced elements in the atomic shells d^n, f^n, j^n,
+  "cfp": the file of the cfp whose states are used, "states": {n: [labels]},
+  "operators": {"U<k>", "V1<k>", "P<...>", "F<k>": [[n, x, y, value, value_ssq]]}, x, y numbers in "states"
+
+kind "conventions" (tools/gen_conventions.py): the bases and the couplings of other books against a group table,
+  "books": {name: {"basis": {irrep: {"label", "components", "W"}}, "gauge": [{"x", "y", "z", "g"}]}}, "errata"
+
+kind "branching" (tools/gen_branch.py): a group table restricted to the one of a subgroup (see the generator)
+
+kind "chains" (tools/gen_chain_patterns.py): the cases of coinciding shells for the Hamiltonian, with the spin
+  recoupling numbers: "two_electron", "one_electron": [{"pattern", "order", "eps", "groups", "shape", "spin"}]
+
+kind "csfme" (tools/gen_csfme.py): test numbers, the coefficient of every reduced integral in the matrix elements
+  between the CSFs of small examples: "group", "shells", "integrals", "sectors": [{"n", "Gamma", "2S", "csfs",
+  "npairs", "pairs": [{"bra", "ket", "h": [[a, d, value, value_ssq]], "X": [[a, b, c, d, kappa, value, value_ssq]],
+  "H"}]}]  (see the generator)
+
+kind "shellops_ls" (tools/gen_lsp.py): the atomic p shell of LS coupling, reduced elements R of a+, a~ and their coupled
+  products of two between the terms [v, 2S, 2L] (docs/SHELL_ENGINE.md, section 24): "ops": [{"op", "2kS", "2kL", "dn"}],
+  "elements": [{"o", "bra", "ket", "value", "value_ssq"}]
+
+kind "real_harmonics" (tools/gen_realharm.py): the real spherical harmonics r of docs/SHELL_ENGINE.md, section 24,
+  item 1, as Cartesian polynomials: "lmax", "functions": [{"l", "m", "kind", "index", "N2_pi", "Q", "AB", "poly"}]
+
+kind "rank_O3" (tools/gen_rank_o3.py): the fields "axial" and "tensor2" of O(3) in the basis r (docs/SHELL_ENGINE.md,
+  section 26, item 1) in the form of the point-group tables: "irreps" [{"label", "L", "parity"}], "axial", "tensor2"
+
+The kinds "shellops", "chains", "csfme" also have "contract": the major version of docs/SHELL_ENGINE.md whose
+conventions the numbers follow (tables/shell_contract.json, tools/gen_contract.py).
+
 Usage:
   python tools/lftab.py verify FILE...    check every file (exit 1 on a failure)
   python tools/lftab.py info FILE...      print a summary
@@ -60,11 +95,13 @@ import cmath
 import itertools
 import json
 import math
+import os
 import random
 import sys
 from fractions import Fraction
 
 FORMAT = "leanfs-table/1"
+CONTRACT = "shell-contract/1"       # the major version of docs/SHELL_ENGINE.md (tools/gen_contract.py)
 TOL = 1e-9
 
 
@@ -630,13 +667,149 @@ def verify_optensor(t, path):
     return R
 
 
+def verify_shellops(t, path):
+    R = Report(path)
+    R.check("reconstruction (Wigner-Eckart) at generation", t["checks"]["reconstruction_max_error"] < 1e-9)
+    for e in t["elements"]:
+        R.check("operator index", 0 <= e["o"] < len(t["ops"]))
+        o = t["ops"][e["o"]]
+        R.check("electron numbers", e["bra"][0] - e["ket"][0] == o["dn"])
+        R.check("states listed", e["bra"][1:] in t["states"][str(e["bra"][0])] and
+                e["ket"][1:] in t["states"][str(e["ket"][0])])
+        if e.get("value_ssq") is not None:
+            R.check(f"exact {o['op']} {e['bra']} {e['ket']}", abs(ssq_value(e["value_ssq"]) - e["value"]) < 1e-9)
+    return R
+
+
+def verify_csfme(t, path):
+    """The form only; the numbers are compared with determinants by checks/check_csfme.py."""
+    R = Report(path)
+    num = {tuple(r[:-1]): r[-1] for r in t["integrals"]["h"] + t["integrals"]["X"]}
+    for s in t["sectors"]:
+        R.check("npairs", s["npairs"] == len(s["csfs"]) ** 2 >= len(s["pairs"]))
+        for c in s["csfs"]:
+            R.check("one entry per shell", len(c) == len(t["shells"]))
+            R.check("electrons and the last coupling", sum(x[0][0] for x in c) == s["n"] and
+                    c[-1][1:] == [s["Gamma"], s["2S"]])
+        for p in s["pairs"]:
+            rows = p["h"] + p["X"]
+            R.check("labels listed", all(tuple(r[:-2]) in num for r in rows))
+            R.check("exact", all(abs(ssq_value(r[-1]) - r[-2]) < 1e-12 for r in rows))
+            R.check("H", abs(sum(r[-2] * num[tuple(r[:-2])] for r in rows) - p["H"]) < 1e-10)
+    return R
+
+
+def verify_atomops(t, path):
+    """Exact values, states, and the electron numbers; the elements are recomputed by checks/check_atom.py."""
+    R = Report(path)
+    with open(os.path.join(os.path.dirname(path), t["cfp"]), encoding="utf-8") as fh:
+        st = json.load(fh)["states"]
+        R.check("states of the cfp", all(st.get(n) == x for n, x in t["states"].items()))
+    N = {int(n): len(x) for n, x in t["states"].items()}
+    for op, rows in t["operators"].items():
+        dn = 2 if op[0] == "P" else 0
+        for n, x, y, v, s in rows:
+            R.check(f"{op} {n} {x} {y}", x < N[n] and y < N[n - dn] and (dn or x <= y) and abs(ssq_value(s) - v) < 1e-9)
+    return R
+
+
+def verify_conventions(t, path):
+    """Unitarity; the couplings of the books are compared by checks/check_conventions.py."""
+    R = Report(path)
+    for b, d in t["books"].items():
+        for x, w in d["basis"].items():
+            R.check(f"{b} basis {x}", is_unitary(mat(w["W"])))
+        for q in d["gauge"]:
+            R.check(f"{b} gauge {q['x']} {q['y']} {q['z']}", is_unitary(mat(q["g"])))
+    return R
+
+
+def verify_branching(t, path):
+    """Unitarity and the exact values; the intertwining and the factors are checked by checks/check_branch.py."""
+    R = Report(path)
+    if "parity_product_of" in t:
+        R.check("core table", os.path.exists(os.path.join(os.path.dirname(path), t["parity_product_of"] + ".json")))
+        return R
+    col = {}
+    for b in t["branches"]:
+        col.setdefault(b["from"], []).append(mat(b["C"]))
+        if b.get("C_ssq") is not None:
+            R.check(f"exact {b['from']} {b['to']}", max(abs(ssq_value(v) - complex(w)) for r1, r2 in
+                                                        zip(b["C_ssq"], mat(b["C"])) for v, w in zip(r1, r2)) < 1e-9)
+    for x, Cs in col.items():
+        R.check(f"unitary {x}", is_unitary([[v for C in Cs for v in C[i]] for i in range(len(Cs[0]))]))
+    return R
+
+
 def verify(path, full=True):
     t = load(path)
     rng = random.Random(1)
+    if t["kind"] == "branching":
+        return verify_branching(t, path)
+    if t["kind"] == "atomops":
+        return verify_atomops(t, path)
+    if t["kind"] == "conventions":
+        return verify_conventions(t, path)
     if t["kind"] == "group":
         return verify_group(t, path, rng, full)
     if t["kind"] == "optensor":
         return verify_optensor(t, path)
+    if t["kind"] == "shellops":
+        return verify_shellops(t, path)
+    if t["kind"] == "csfme":
+        return verify_csfme(t, path)
+    if t["kind"] == "shellops_j":
+        R = Report(path)
+        R.check("operators", len(t["ops"]) > 0)
+        for e in t["elements"]:
+            R.check(f"exact {e['o']} {e['bra']} {e['ket']}", 0 <= e["o"] < len(t["ops"]) and
+                    e["value_ssq"] is not None and abs(ssq_value(e["value_ssq"]) - e["value"]) < 1e-9)
+        return R
+    if t["kind"] == "shellops_ls":
+        R = Report(path)
+        R.check("operators", len(t["ops"]) > 0)
+        for e in t["elements"]:
+            o = t["ops"][e["o"]] if 0 <= e["o"] < len(t["ops"]) else None
+            R.check(f"exact {e['o']} {e['bra']} {e['ket']}", o is not None and e["value_ssq"] is not None and
+                    abs(ssq_value(e["value_ssq"]) - e["value"]) < 1e-9)
+            R.check("electron numbers", o is not None and e["bra"][0] - e["ket"][0] == o["dn"])
+            R.check("states listed", e["bra"][1:] in t["states"][str(e["bra"][0])] and
+                    e["ket"][1:] in t["states"][str(e["ket"][0])])
+        return R
+    if t["kind"] == "real_harmonics":
+        R = Report(path)
+        for l in range(t["lmax"] + 1):
+            fs = [f for f in t["functions"] if f["l"] == l]
+            R.check(f"l = {l}: 2l + 1 functions in order", [f["index"] for f in fs] == list(range(2 * l + 1)))
+            for f in fs:
+                num, den = (int(x) for x in f["N2_pi"].split("/"))
+                R.check(f"l = {l} {f['m']}{f['kind']}: N positive, poly homogeneous of degree l, integer",
+                        num > 0 and den > 0 and all(i + j + k == l and isinstance(c, int) and c for i, j, k, c in f["poly"]))
+        return R
+    if t["kind"] == "rank_O3":
+        R = Report(path)
+        lab = {r["label"]: (r["L"], r["parity"]) for r in t["irreps"]}
+        ax = t["axial"]
+        R.check("pseudoscalar L = 0, odd", lab.get(ax["pseudoscalar"]) == (0, 1))
+        for c in ax["components"]:
+            R.check(f"axial {c['irrep']}: L = 1 even, 3 unit vectors", lab.get(c["irrep"]) == (1, 0) and
+                    lab.get(c["polar"]) == (1, 1) and len(c["e"]) == 3 and
+                    all(abs(sum(x * x for x in v) - 1) < 1e-12 for v in c["e"]))
+        for c in t["tensor2"]:
+            R.check(f"tensor {c['irrep']}: L = 2 even, 5 traceless symmetric, exact", lab.get(c["irrep"]) == (2, 0) and
+                    len(c["T"]) == 5 and all(abs(M[0][0] + M[1][1] + M[2][2]) < 1e-12 and
+                                             all(M[a][b] == M[b][a] for a in range(3) for b in range(3)) for M in c["T"])
+                    and all(abs(ssq_value(s) - x) < 1e-15 for M, S in zip(c["T"], c["T_ssq"]) for r, rs in zip(M, S)
+                            for x, s in zip(r, rs)))
+        return R
+    if t["kind"] == "chains":
+        R = Report(path)
+        R.check("75 + 3 cases", len(t["two_electron"]) == 75 and len(t["one_electron"]) == 3)
+        for c in t["two_electron"] + t["one_electron"]:
+            for e in c["spin"]:
+                R.check(f"exact {c['pattern']}", e["value_ssq"] is not None and
+                        abs(ssq_value(e["value_ssq"]) - e["value"]) < 1e-9)
+        return R
     return verify_cfp(t, path)
 
 
@@ -647,6 +820,28 @@ def info(path):
         irr = ", ".join(f"{r['label']}({r['dim']})" for r in t["irreps"])
         print(f"{path}: group {t['name']}, |G| = {g['order']}, double {g['double']}; irreps {irr}; "
               f"{len(t['couplings'])} couplings, {len(t.get('six', []))} 6-Gamma, {len(t.get('nine', []))} 9-Gamma")
+    elif t["kind"] == "branching":
+        print(f"{path}: branching {t['name']}, " + (f"parity product of {t['parity_product_of']}" if "parity_product_of"
+              in t else f"{len(t['branches'])} branches, {sum(len(f['f']) for f in t['factors'])} factors"))
+    elif t["kind"] == "atomops":
+        print(f"{path}: operators of the {t['name']}, {sum(len(r) for r in t['operators'].values())} elements")
+    elif t["kind"] == "conventions":
+        print(f"{path}: conventions of {', '.join(t['books'])} for {t['name']}, "
+              f"{sum(len(b['gauge']) for b in t['books'].values())} gauges, {len(t['errata'])} errata")
+    elif t["kind"] == "chains":
+        print(f"{path}: {t['name']}, {len(t['two_electron'])} + {len(t['one_electron'])} cases")
+    elif t["kind"] == "rank_O3":
+        print(f"{path}: rank fields of {t['name']}, pseudoscalar {t['axial']['pseudoscalar']}")
+    elif t["kind"] == "real_harmonics":
+        print(f"{path}: {t['name']}, {len(t['functions'])} functions")
+    elif t["kind"] in ("shellops", "shellops_ls"):
+        print(f"{path}: shell operators {t['name']}, {len(t['ops'])} operators, {len(t['elements'])} elements")
+    elif t["kind"] == "csfme":
+        ps = [p for s in t["sectors"] for p in s["pairs"]]
+        print(f"{path}: {t['name']}, {len(ps)} of {sum(s['npairs'] for s in t['sectors'])} pairs not zero, "
+              f"{sum(len(p['h']) + len(p['X']) for p in ps)} coefficients")
+    elif t["kind"] == "optensor":
+        print(f"{path}: unit tensors {t['name']}, {len(t['operators'])} elements")
     else:
         print(f"{path}: cfp {t['name']}, {len(t['cfp'])} entries")
 

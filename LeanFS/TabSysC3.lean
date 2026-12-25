@@ -1,0 +1,106 @@
+import LeanFS.TabSysC3Cg0
+
+/-!
+# The table `C3.json` with complex irreps is a complex system of couplings (hexpr R30, step 2)
+
+Written by `tools/gen_lean_tabsys.py`. The certificates `TabC3Rep` (the homomorphism, a faithful family of
+irreps), the theorems `cg_<x>_<y>_<z>` (one conjunct per copy) and the checks of `TabSysCxQ`, run by the kernel
+here and in `TabSysC3Burn<k>`, `TabSysC3Row<k>` on the data `TabSysC3Tab`, make the table a `TabSys.MCQTab` with
+all its facts;
+so `CMTable.cmsys` gives a `CMSys` (`D = ℂ`, without time reversal) whose channels are the irreps A, E(2), E(1), and
+whose couplings are the matrices of the table; `CTTable.cmsysT` is its conjugate by time reversal (`TimeConj`).
+
+* `facts` : what the certificates and the checks prove;
+* **`cmsys`** : the `CMSys` of the table; **`cmsysT`** : its conjugate by time reversal.
+-/
+
+namespace TabSys.C3
+
+open TabCertQ TabCertQ.C3
+
+/-- `bCheck`, from the rows. -/
+theorem bc_ok : table.bCheck = true := table.b_of_rows fun x => by
+  change Fin 3 at x
+  fin_cases x
+  exacts [bc_0, bc_1, bc_2]
+
+/-- `isoCheck`, from the rows. -/
+theorem iso_ok : table.isoCheck = true := MQTab.iso_of_rows (Q := table.toMQTab) fun x => by
+  change Fin 3 at x
+  fin_cases x
+  exacts [iso_0, iso_1, iso_2]
+
+/-- `nuCheck`, from the rows. -/
+theorem nu_ok : table.nuCheck = true := MQTab.nu_of_rows (Q := table.toMQTab) fun x => by
+  change Fin 3 at x
+  fin_cases x
+  exacts [nu_0, nu_1, nu_2]
+
+/-- `dimCheck`, from the rows. -/
+theorem dim_ok : table.dimCheck = true := MQTab.dim_of_rows (Q := table.toMQTab) fun x => by
+  change Fin 3 at x
+  fin_cases x
+  exacts [dim_0, dim_1, dim_2]
+
+theorem burnR0 : ∀ i, table.burnRow ⟨0, by decide⟩ i = true := by
+  intro i
+  change Fin 1 at i
+  fin_cases i
+  exacts [burn_0_0]
+
+theorem burnR1 : ∀ i, table.burnRow ⟨1, by decide⟩ i = true := by
+  intro i
+  change Fin 1 at i
+  fin_cases i
+  exacts [burn_1_0]
+
+theorem burnR2 : ∀ i, table.burnRow ⟨2, by decide⟩ i = true := by
+  intro i
+  change Fin 1 at i
+  fin_cases i
+  exacts [burn_2_0]
+
+/-- Burnside, from the rows. -/
+theorem burn_ok : table.burnCheck = true := by
+  refine allF_of_forall fun x => ?_
+  change Fin 3 at x
+  fin_cases x
+  exacts [allF_of_forall burnR0, allF_of_forall burnR1, allF_of_forall burnR2]
+
+/-- **What the certificates and the checks prove.** -/
+theorem facts : table.Facts where
+  s_ne := by decide
+  hom x g h := by
+    change Fin 3 at x
+    fin_cases x
+    exacts [(rep_0 g h).1, (rep_1 g h).1, (rep_2 g h).1]
+  faith g h hx := faithful g h (hx (1 : Fin 3))
+  unit x g := by
+    change Fin 3 at x
+    fin_cases x
+    exacts [(rep_0 g g).2, (rep_1 g g).2, (rep_2 g g).2]
+  cg x y z := by
+    change Fin 3 at x
+    fin_cases x
+    exacts [cg0 y z, cg1 y z, cg2 y z]
+  one := one_ok
+  inv := inv_ok
+  id := id_ok
+  chi := chi_ok
+  σσ := σσ_ok
+  bUnit := bUnit_ok
+  bc := bc_ok
+  iso := iso_ok
+  nu := nu_ok
+  dim := dim_ok
+  burn := burn_ok
+
+/-- **The `CMSys` of `C3`** (`D = ℂ`, without time reversal): the complex recoupling numbers and the 9-Γ
+(`CNine`) hold for it. -/
+noncomputable def cmsys := MCQTab.cmsys facts
+
+/-- **Its conjugate by time reversal** (`TimeConj`): the numbers at `x, y, …` are the complex conjugates of those
+of `cmsys` at the conjugate irreps. -/
+noncomputable def cmsysT := MCQTab.cmsysT facts
+
+end TabSys.C3

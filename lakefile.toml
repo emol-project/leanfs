@@ -12,3 +12,11 @@ name = "LeanFS"
 # the kernel certificates of the tables (not a default target: `lake build LeanFSTables`)
 [[lean_lib]]
 name = "LeanFSTables"
+
+# the kernel certificate of hexpr's chain table (not a default target: `lake build LeanFSHexpr`)
+[[lean_lib]]
+name = "LeanFSHexpr"
+
+# the kernel certificates of the tables of operators of a shell, hexpr R19 (b) (not a default target: `lake build LeanFSOps`)
+[[lean_lib]]
+name = "LeanFSOps"

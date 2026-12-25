@@ -739,6 +739,95 @@ def make_product(name, base):
     return t
 
 
+# ---------------------------------------------------------------- the axial vector and the tensors of rank 2 (R31)
+XYZ_FROM_ZXY = (2, 0, 1)        # the Cartesian index (x 0, y 1, z 2) of the harmonic index (z 0, x 1, y 2)
+_R2, _R6 = 1 / math.sqrt(2), 1 / math.sqrt(6)
+# The traceless symmetric 3 x 3 tensors of the real harmonics of degree 2 in the order m = 0, 1, -1, 2, -2 (as
+# tools/lfrank.py CART2): (2zz - xx - yy)/sqrt 6, (xz + zx)/sqrt 2, (yz + zy)/sqrt 2, (xx - yy)/sqrt 2, (xy + yx)/sqrt 2.
+CART2 = [
+    [[-_R6, 0, 0], [0, -_R6, 0], [0, 0, 2 * _R6]],
+    [[0, 0, _R2], [0, 0, 0], [_R2, 0, 0]],
+    [[0, 0, 0], [0, 0, _R2], [0, _R2, 0]],
+    [[_R2, 0, 0], [0, -_R2, 0], [0, 0, 0]],
+    [[0, _R2, 0], [_R2, 0, 0], [0, 0, 0]],
+]
+
+
+def _real(v):
+    if isinstance(v, list):
+        assert abs(v[1]) < 1e-12
+        return float(v[0])
+    return float(v)
+
+
+def _from_ssq(s):
+    s = s.strip()
+    neg = s.startswith("-")
+    if neg:
+        s = s[1:]
+    p, _, q = s.partition("/")
+    v = math.sqrt(int(p) / int(q or "1"))
+    return -v if neg else v
+
+
+def rank_fields(t):
+    """The fields "axial" and "tensor2" (hexpr R31; SE 19.3, 19.5 (b)), for a table with couplings.
+
+    axial: the pseudoscalar irrep P (the one-dimensional irrep whose character is (-1)^parity), and for each copy of
+    the polar vector in "subduction" (l = 1, the order z, x, y) the irrep kappa of gamma (x) P and the components
+    e^kappa_q = sum_r B^(gamma P -> kappa)[(r, 0), q] C^gamma_r of (R_x, R_y, R_z), as 3-vectors (x, y, z); B with the
+    exact values of "cg_ssq". tensor2: for each copy of l = 2 in "subduction" (in its order) the 3 x 3 matrices
+    T^kappa_q = sum_h C[h][q] E_h over (x, y, z), E_h of CART2. These fields are the convention itself; the
+    arithmetic is the one of hexpr's tools/lf2hx.py (write_axial, write_tensor2), so the numbers agree to the bit.
+    Groups with complex irreps get neither field."""
+    if not all(r["real"] for r in t["irreps"]):
+        return t                # complex irreps (C3, T, ...): not in the range of SE 19.3, 19.5 (b)
+    els = t["group"]["elements"]
+    P = None
+    for r in t["irreps"]:
+        if r["dim"] == 1 and all(abs(_real(M[0][0]) - (-1) ** p) < 1e-9 for M, (U, p) in zip(r["matrices"], els)):
+            P = r["label"]
+            break
+    assert P is not None, t["name"]
+    dim = {i["label"]: i["dim"] for i in t["irreps"]}
+    cg = {}
+    for c in t["couplings"]:
+        S = c["cg_ssq"][0] if "cg_ssq" in c else None
+        cg[(c["x"], c["y"], c["z"])] = [[(_from_ssq(S[r][q]) if S else _real(v)) for q, v in enumerate(row)]
+                                        for r, row in enumerate(c["cg"][0])]
+    ax = []
+    for sub in t["subduction"]:
+        if sub["from"] != "l=1":
+            continue
+        gam, C = sub["to"], sub["C"]
+        kaps = [z for (x, y, z) in cg if x == gam and y == P]
+        assert len(kaps) == 1, (t["name"], gam)
+        kap = kaps[0]
+        B = cg[(gam, P, kap)]
+        e = []
+        for q in range(dim[kap]):
+            v = [0.0, 0.0, 0.0]
+            for r in range(dim[gam]):
+                for h in range(3):
+                    v[XYZ_FROM_ZXY[h]] += B[r][q] * _real(C[h][r])
+            e.append(v)
+        ax.append({"irrep": kap, "polar": gam, "polar_copy": sub["copy"], "e": e})
+    t2 = []
+    for sub in t["subduction"]:
+        if sub["from"] != "l=2":
+            continue
+        C = sub["C"]
+        T = []
+        for q in range(dim[sub["to"]]):
+            M = [sum(_real(C[h][q]) * CART2[h][a][b] for h in range(5)) for a in range(3) for b in range(3)]
+            T.append([M[0:3], M[3:6], M[6:9]])
+        t2.append({"irrep": sub["to"], "copy": sub["copy"], "T": T})
+    assert sum(len(x["T"]) for x in t2) == 5, t["name"]
+    t["axial"] = {"pseudoscalar": P, "components": ax}
+    t["tensor2"] = t2
+    return t
+
+
 def main(names):
     out_dir = os.path.join(ROOT, "tables", "lf")
     os.makedirs(out_dir, exist_ok=True)
@@ -746,12 +835,12 @@ def main(names):
     made = {}
     for name in todo:
         if name in SINGLE:
-            t = make_single(name)
+            t = rank_fields(make_single(name))
         else:
             bname = PRODUCTS[name]
             path_b = os.path.join(out_dir, f"{bname}.json")
             if not os.path.exists(path_b):
-                L.dump(make_single(bname), path_b)
+                L.dump(rank_fields(make_single(bname)), path_b)
             t = make_product(name, L.load(path_b))
         made[name] = True
         path = os.path.join(out_dir, f"{name}.json")

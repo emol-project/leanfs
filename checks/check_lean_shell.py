@@ -150,7 +150,9 @@ def main():
     report("the states transform by their labels", cov < 1e-9, f"largest deviation {cov:.1e}")
     report("control: the conjugate matrices do not", seen > 0, f"{seen} shells")
     report("the shells outside the field", refused == OUT, ", ".join(sorted(refused)))
-    here = {os.path.basename(f) for f in glob.glob(os.path.join(LEAN, "TabSh*.lean"))} - {"TabShell.lean"}
+    here = {os.path.basename(f) for f in glob.glob(os.path.join(LEAN, "TabSh*.lean"))} - {
+        "TabShell.lean", "TabShellJ.lean", "TabShJ32.lean", "TabShJ52.lean", "TabShJ72.lean",   # these four: check_lean_cfpj.py
+        "TabShSO3P.lean"}   # the p shell of LS coupling: tools/gen_lsp.py, check_lsp.py
     report("the Lean modules are those of the generator", not stale and here == made,
            f"{len(made)} modules" + (f", {stale[:3]}" if stale else ""))
 

@@ -8,19 +8,26 @@ multiplicity separations of the point and double groups. LeanFS proves this alge
 in Lean 4, with time reversal throughout, and ships **verified tables** of coupling coefficients, 6-Γ and cfp for
 the point groups, the double groups and the linear groups in one JSON format that any program can read.
 
-**Version 1.12.1** (2026-12-17). Lean 4 with Mathlib
-(`lean-toolchain`, `lakefile.toml`). License: Apache-2.0 (`LICENSE`).
-About 65,000 lines in 253 files (252 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
+**Version 1.14.0** (2027-01-01). Lean 4 with Mathlib
+(`lean-toolchain`, `lakefile.toml`). License: Apache-2.0 (`LICENSE`); the tables: MIT (`tables/LICENSE`).
+About 72,000 lines in 279 files (278 modules and `LeanFS.lean`), no `sorry`; the main theorems depend only on the standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`), see `checks/Axioms.lean`. The kernel certificates of the tables of
-`tables/lf/` (`LeanFSTables`, not built by default, see Build) are another 1,394,000 lines in 1,059 files, mostly generated.
+`tables/lf/` (`LeanFSTables`, `LeanFSOps`) and of the table of chains of hexpr (`LeanFSHexpr`), not built by default, see Build, are another
+1,610,000 lines in 1,769 modules, mostly generated.
 
-## Two ways in
+## Where to start
 
-| For atomic and molecular physicists, quantum chemists, code developers | For formal mathematicians and Lean users |
-|---|---|
-| **No Lean needed.** The tables of `tables/lf/`: irreps, coupling coefficients and 6-Γ of the point groups, the double groups (spin-orbitals, real form under time reversal) and the linear groups; cfp of molecular shells (`π`, `e`, `t₂`, …) and spinor shells (`E1/2`, `G3/2`, …); unit double tensors for crystal field and spin–orbit. One reader in Python, standard library only. | The convention-independent Racah–Wigner algebra of corepresentations (antilinear elements, commutants `D ∈ {ℝ, ℂ, ℍ}`): conventions as gauges, the 6-Γ as the associator, cfp and particle–hole relations, Howe duality for seniority, SU(2), point and double groups, Racah's `G₂ ⊂ SO(7)`. About 65,000 lines, no `sorry`, standard axioms only. |
-| How the tables compare with Koster, Griffith, Damhus–Harnung–Schäffer, Butler, Piepho–Schatz, Edmonds, Racah: what agrees, through which invariant, and where the books differ from each other (for example the `tan θ = 2` rotation between multiplicity separations of `O*`, a misprint in Butler). | Kernel certificates of all 104 group tables (irreps, couplings, 6-Γ, the pentagon) and of the cfp of 40 of the 43 shells, and 80 numerical checks against independent computations and published tables. |
-| → [**docs/GUIDE_PHYSICS.md**](docs/GUIDE_PHYSICS.md) | → [**docs/GUIDE_FORMAL.md**](docs/GUIDE_FORMAL.md) |
+| You want to | Start with | What is there |
+|---|---|---|
+| **use the tables**: couplings, 6-Γ, cfp, operators inside a shell (no Lean needed) | [GUIDE_PHYSICS.md](docs/GUIDE_PHYSICS.md), [tables/README.md](tables/README.md) | The tables of `tables/lf/` for the point groups, the double groups (spin-orbitals, real form under time reversal) and the linear groups; molecular shells (`π`, `e`, `t₂`, …), spinor shells (`E1/2`, `G3/2`, …) and the atomic shells `dⁿ`, `fⁿ`, `jⁿ`; unit double tensors for crystal field and spin–orbit; branchings to subgroups. One reader in Python, standard library only. |
+| **look up Racah algebra**: a formula, a phase, a book | [GUIDE_PHYSICS.md, sections 3 to 5](docs/GUIDE_PHYSICS.md#3-the-tables-against-the-literature), [CONVENTIONS.md](docs/CONVENTIONS.md) | How the tables compare with Koster, Griffith, Damhus–Harnung–Schäffer, Butler, Piepho–Schatz, Edmonds, Racah, Nielson–Koster: what agrees, through which invariant, and where the books differ from each other (for example the `tan θ = 2` rotation between multiplicity separations of `O*`, misprints in Butler and Koster). What is proved: cfp, holes, seniority, recoupling. |
+| **write a CI program**: matrix elements between CSFs | [SHELL_ENGINE.md, reading order for CI](docs/SHELL_ENGINE.md#reading-order) | The factor of one step, the Hamiltonian in reduced integrals, chains, zero rules, closed shells, the first-order interacting space, operators with a rank; test numbers. In use in the program hexpr, whose reduction for one-orbital operators is proved here. |
+| **write an SCF, MCSCF or integral program**: orbitals as shells | [SHELL_ENGINE.md, reading order for orbitals and integrals](docs/SHELL_ENGINE.md#reading-order) | From the orbitals of a program to the shells of the tables, reduced integrals under a change of the orbitals, the derivative of the energy, integrals and the matrices `J`, `K` from representatives of orbits; linear molecules and atoms. |
+| **read the formal proofs** | [GUIDE_FORMAL.md](docs/GUIDE_FORMAL.md), [MODULE_MAP.md](docs/MODULE_MAP.md) | The convention-independent Racah–Wigner algebra of corepresentations (antilinear elements, commutants `D ∈ {ℝ, ℂ, ℍ}`): conventions as gauges, the 6-Γ as the associator, cfp and particle–hole relations, Howe duality for seniority, SU(2), point and double groups, Racah's `G₂ ⊂ SO(7)`. About 72,000 lines, no `sorry`, standard axioms only. Kernel certificates of all 104 group tables (irreps, couplings, 6-Γ, the pentagon), of the cfp of 40 of the 43 molecular and spinor shells and of the atomic `(3/2)ⁿ`, `(5/2)ⁿ`, `(7/2)ⁿ`, of 52 branchings. |
+
+The Lean modules are sorted in the same way in [MODULE_MAP.md](docs/MODULE_MAP.md): foundations, Racah algebra of shells, matrix elements between
+CSFs, orbitals and integrals, certificates of the tables. Besides the proofs, 130 numerical checks compare with independent computations and published tables
+([CHECKS.md](docs/CHECKS.md)).
 
 ## Quick start
 
@@ -40,9 +47,6 @@ as `python3 checks/check_example.py`. Build the Lean library: see [Build](#build
 
 - **Every table** is verified by `tools/lftab.py verify` (unitary irreps, isometric intertwiners, unitary 6-Γ,
   normalized cfp, agreement between tables written by different code).
-- **Correction (2026-12-17).** In the releases v1.5.0 to v1.12.0, 130 exact squares `value_ssq` in three tables of the group
-  `I` (`shell_I_G.json`, `shell_I_H.json`, `optensor_I_G.json`) are wrong; they are `null` here now. The floats `value`,
-  all other tables and the Lean library are not affected. See [GUIDE_PHYSICS.md](docs/GUIDE_PHYSICS.md).
 - **The tables of all 32 crystallographic point groups and of their 32 double groups** (64 tables), and of the
   non-crystallographic molecular groups `C₅ᵥ`, `D₅`, `D₅ₕ`, `D₅d`, `D₄d` and their double groups (10 tables), are in addition
   **certified by the Lean kernel**, number by number, with the pentagon; so are the icosahedral groups `I`,
@@ -55,8 +59,13 @@ as `python3 checks/check_example.py`. Build the Lean library: see [Build](#build
   order, and no cosine enters the checks.
 - **The cfp of 40 of the 43 shells** are certified by the kernel too: with the couplings they give matrix elements of
   `a⁺` that satisfy the anticommutation relations, hence are those between orthonormal states of the Fock space
-  (`CfpCar`, `TabShell.<shell>.main`). For the shells `g`, `h` of `I` and `I5/2` of `I*`, and for the operator tables,
+  (`CfpCar`, `TabShell.<shell>.main`). For the shells `g`, `h` of `I` and `I5/2` of `I*`
   the checks are in Python only.
+- **Operators inside a shell** (`shellops_*`): certified by the kernel for the 12 molecular shells of dimension two, the atomic `p` and `d` shells
+  and the shells `jⁿ` with `j ≤ 9/2` (for `9/2` the products of at most two operators) (`LeanFSOps`); the other tables of operators are checked in Python.
+- **The cfp of the atomic shells `(3/2)ⁿ`, `(5/2)ⁿ`, `(7/2)ⁿ`** (`TabShellJ.J72.main`, with `J` and `M`) and **the branchings of 52 pairs
+  `G ⊃ H`** (`TabBranch`) are certified by the kernel as well; the cfp of `fⁿ` and the other branchings are checked in exact arithmetic or
+  numerically in Python.
 - **The formulas** the tables enter (cfp → matrix elements of one- and two-body operators, particle–hole,
   seniority, 6j/9j recoupling) are **proved in Lean for every convention**.
 - The tables are in one convention; books use others. Comparisons with the literature are made through
@@ -68,7 +77,9 @@ as `python3 checks/check_example.py`. Build the Lean library: see [Build](#build
 |---|---|
 | [docs/GUIDE_PHYSICS.md](docs/GUIDE_PHYSICS.md) | the tables, a worked example, the literature comparisons, the conventions, what is proved in the language of physics |
 | [docs/GUIDE_FORMAL.md](docs/GUIDE_FORMAL.md) | the formalization: layers, where to start reading, trust base, what is not yet done |
-| [docs/MODULE_MAP.md](docs/MODULE_MAP.md) | every Lean module by topic with its main results; the conventions of the statements |
+| [docs/MODULE_MAP.md](docs/MODULE_MAP.md) | every Lean module with its main results, in five parts by purpose; the conventions of the statements |
+| [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | a dictionary: bases, phases and multiplicity separations of Koster, Griffith, Piepho–Schatz, Nielson–Koster against the tables; misprints found |
+| [docs/SHELL_ENGINE.md](docs/SHELL_ENGINE.md) | matrix elements between CSFs built from shells, for implementers: conventions, the step factor, the Hamiltonian in reduced integrals, chains, zero rules, closed shells, linear molecules, orbitals and integrals, atoms; a reading order; its version and test numbers |
 | [docs/CHECKS.md](docs/CHECKS.md) | every numerical check: what it compares, and the result |
 | [tables/README.md](tables/README.md) | the table format `leanfs-table/1`, the groups and shells, their conventions |
 | [tools/README.md](tools/README.md) | the generators and other scripts |
@@ -77,8 +88,8 @@ as `python3 checks/check_example.py`. Build the Lean library: see [Build](#build
 
 | Directory | Contents |
 |---|---|
-| `LeanFS/` | the Lean library (`LeanFS.lean` imports all modules except the kernel certificates of the tables `Tab*`, which `LeanFSTables.lean` imports: a library of its own, not built by default) |
-| `checks/` | `Axioms.lean` (`#print axioms` of the main theorems), `AxiomsTables.lean` (the same for `LeanFSTables`), numerical checks in Python, `run_all.sh` |
+| `LeanFS/` | the Lean library (`LeanFS.lean` imports all modules except the kernel certificates of the tables `Tab*`, which `LeanFSTables.lean` imports: a library of its own, not built by default; the same for the rows of hexpr's chain table `HexprRows*` and `LeanFSHexpr.lean`, and for the tables of operators of a shell `TabOps*`, the spin numbers of the chains `TabChain*` and `LeanFSOps.lean`) |
+| `checks/` | `Axioms.lean` (`#print axioms` of the main theorems), `AxiomsTables.lean` (the same for `LeanFSTables`), `AxiomsHexpr.lean` (for `LeanFSHexpr`), `AxiomsOps.lean` (for `LeanFSOps`), `ImportAll.lean` (all four libraries together), numerical checks in Python, `run_all.sh` |
 | `tables/` | `lf/`: the tables for software (see `tables/README.md`); `cfp_d.json`, `ostar_mult.json`, `istar_mult.json`: the tables of earlier versions, kept unchanged |
 | `tools/` | `lftab.py` (reader and verifier of the tables), the generators of the tables and of generated Lean files (edit the generator, not the Lean file); see `tools/README.md` |
 | `docs/` | the guides and the detailed lists above |
@@ -102,6 +113,15 @@ lake build LeanFSTables
 lake env lean checks/AxiomsTables.lean
 ```
 
+The certificates of the operators inside a shell and of the table of chains of hexpr are built in the same way:
+
+```
+lake build LeanFSOps LeanFSHexpr
+lake env lean checks/AxiomsOps.lean
+lake env lean checks/AxiomsHexpr.lean
+lake env lean checks/ImportAll.lean      # needs all four libraries
+```
+
 The Lean version is fixed by `lean-toolchain` (install with `elan`), Mathlib by `lake-manifest.json`.
 
 ## Use of AI
@@ -115,7 +135,9 @@ the docstrings claim.
 
 ## License and citation
 
-Apache License 2.0, see `LICENSE` (the same license as Mathlib), for the Lean files, the scripts and the table.
+Apache License 2.0, see `LICENSE` (the same license as Mathlib), for the Lean files, the scripts and the documents.
+The tables, that is everything in `tables/` and what the generators `tools/gen_*.py` write there, are under the MIT License,
+see [`tables/LICENSE`](tables/LICENSE), also when they are converted to another format or built into another program.
 To cite this library, see `CITATION.cff`. Repository: https://github.com/emol-project/leanfs.
 
 > H. Honda and T. Noro, LeanFS: convention-independent Racah–Wigner algebra with time reversal for atomic and
@@ -137,7 +159,16 @@ v1.7.0 is [10.5281/zenodo.25010499](https://doi.org/10.5281/zenodo.25010499),
 v1.8.0 is [10.5281/zenodo.25014257](https://doi.org/10.5281/zenodo.25014257),
 v1.9.0 is [10.5281/zenodo.25051324](https://doi.org/10.5281/zenodo.25051324),
 v1.10.0 is [10.5281/zenodo.25051361](https://doi.org/10.5281/zenodo.25051361),
-v1.12.0 is [10.5281/zenodo.25051384](https://doi.org/10.5281/zenodo.25051384).
+v1.12.0 is [10.5281/zenodo.25051384](https://doi.org/10.5281/zenodo.25051384),
+v1.12.1 is [10.5281/zenodo.25308137](https://doi.org/10.5281/zenodo.25308137)
+(v1.11.0 has no DOI of its own; its tables and certificates are all in v1.12.0).
+
+**The paper.** The manuscript submitted to the Journal of Automated Reasoning describes version 1.4.0 (tag `v1.4.0`: 246 modules, 64 Python
+checks), and cites its version DOI [10.5281/zenodo.24856494](https://doi.org/10.5281/zenodo.24856494), a frozen snapshot;
+later versions only add to the modules of that version (one lemma, `Corep.decompOfA_a` in `OStarU`, was added to an existing module; in 1.14.0 the definition `RacahGeneral.labOf` of `NineStd` is renamed `labOfIsTri`). Versions 1.5.0 to 1.12.0 publish the
+tables of `tables/lf/` and their kernel certificates (`LeanFSTables`), released in stages by family of groups (point and
+double groups, then the five-, seven- and eight-fold, icosahedral and linear groups) and the cfp of the shells. Version 1.14.0 adds matrix
+elements between CSFs built from shells, for molecules and atoms ([docs/SHELL_ENGINE.md](docs/SHELL_ENGINE.md)); version 1.13.0 was not published.
 
 ## Authors
 
